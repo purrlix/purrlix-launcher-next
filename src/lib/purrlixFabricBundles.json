@@ -1,0 +1,14 @@
+[
+  {"minecraft": "1.21.11", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.10", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.9", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.8", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.7", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.6", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.5", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.4", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.3", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.2", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21.1", "fabricLoader": "0.18.4", "java": 21},
+  {"minecraft": "1.21", "fabricLoader": "0.18.4", "java": 21}
+]

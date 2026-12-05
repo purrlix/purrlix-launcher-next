@@ -1,0 +1,199 @@
+.purrlix-servers-page {
+  min-block-size: 100%;
+  color: #faf4ff;
+  background: radial-gradient(ellipse at 26% 0%, #33244e 0, transparent 65%), #181121;
+}
+.purrlix-public-servers {
+  position: relative;
+  inline-size: min(100%, 1040px);
+  padding: clamp(15px, 3vw, 34px);
+  margin-inline: auto;
+}
+.purrlix-servers-hero {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 140px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 15px;
+  padding: clamp(15px, 3vw, 27px);
+  overflow: hidden;
+  clip-path: var(--px-10);
+  background: linear-gradient(115deg, #302142 18%, #4a3169 69%, #5a3880);
+  box-shadow: inset 0 -6px 0 #100a1c;
+}
+.purrlix-servers-hero-copy { display: grid; gap: 5px; min-width: 0; }
+.purrlix-servers-hero-copy p {
+  color: #e3caff;
+  letter-spacing: .17em;
+  font-size: 10px;
+  font-weight: 850;
+  margin: 0;
+}
+.purrlix-servers-hero h1 { margin: 0; font-size: clamp(30px, 4vw, 47px); line-height: 1.03; color: #fdf6ff; }
+.purrlix-servers-hero-copy span { color: #f0ddff; font-size: 13px; }
+.purrlix-servers-hero-art { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.purrlix-servers-hero-art i {
+  position: absolute;
+  display: block;
+  inline-size: 124px;
+  block-size: 66px;
+  border: 1px solid #e4b0ff50;
+  background-color: #ab78ff35;
+  background-image: linear-gradient(90deg, #170a2860 1px, transparent 1px), linear-gradient(#170a2860 1px, transparent 1px);
+  background-size: 18px 18px;
+  box-shadow: 9px 9px #27163680, inset 0 0 0 4px #bf92ff30;
+  transform: rotate(23deg) skew(-16deg);
+}
+.purrlix-servers-hero-art i:nth-child(1) { right: 9%; top: -27px; }
+.purrlix-servers-hero-art i:nth-child(2) { right: 21%; top: 27px; opacity: .7; }
+.purrlix-servers-hero-art i:nth-child(3) { right: 2%; top: 58px; opacity: .55; }
+.purrlix-servers-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+}
+.purrlix-servers-controls nav, .purrlix-server-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.purrlix-server-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-inline-size: min(100%, 235px);
+  padding: 6px 9px;
+  border: 0;
+  clip-path: var(--px-5);
+  box-shadow: var(--px-well);
+  background-color: #21172d;
+  color: #decbf4;
+}
+.purrlix-server-search input { inline-size: 100%; max-inline-size: 220px; outline: 0; border: 0; color: #fdf7ff; background: transparent; }
+.purrlix-server-search input::placeholder { color: #cfbddf; }
+.purrlix-server-search:focus-within { outline: 2px solid #d7baff; outline-offset: -3px; }
+.purrlix-server-search svg { flex: none; inline-size: 14px; block-size: 14px; }
+.purrlix-server-notice { min-block-size: 20px; margin: 9px 0; color: #ddd0ed; font-size: 12px; overflow-wrap: anywhere; }
+.purrlix-server-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 13px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.purrlix-server-card {
+  --server-high: #ad733e;
+  --server-low: #533644;
+  position: relative;
+  isolation: isolate;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  clip-path: var(--px-10);
+  background: linear-gradient(#352747, #241a31);
+  box-shadow: inset 0 -6px 0 #120c1c;
+}
+.purrlix-servers-hero::after,
+.purrlix-server-card::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  clip-path: var(--px-ring-10);
+  background: linear-gradient(#dbc1fc90, #a57ec040 54%, #171023a6);
+}
+.purrlix-server-card:focus-within::after {
+  background: linear-gradient(#e9d7ff, #bd8af769);
+}
+.purrlix-server-card[data-tone=rose] { --server-high: #a44871; --server-low: #4e3158; }
+.purrlix-server-card[data-tone=custom] { --server-high: #5b589b; --server-low: #3e3158; }
+.purrlix-server-card-art {
+  position: relative;
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  min-block-size: 86px;
+  padding: 12px;
+  background: repeating-linear-gradient(145deg, #19082225 0 12px, transparent 12px 24px),
+    linear-gradient(120deg, var(--server-high), var(--server-low));
+  border-bottom: 1px solid #c29edd40;
+}
+.purrlix-server-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  flex: none;
+  overflow: hidden;
+  color: #fff4e9;
+  background: #272037;
+  clip-path: var(--px-5);
+  box-shadow: var(--px-plate);
+  font-size: 23px;
+  line-height: 1;
+}
+.purrlix-server-icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.purrlix-server-icon img[hidden] { display: none; }
+.purrlix-server-badge { color: #fff; font-size: 10px; font-weight: 800; background: #291d34; border: 1px solid #e1c4ea63; padding: 4px 7px; }
+.purrlix-server-favorite.btn.sm {
+  position: absolute;
+  inset: 11px 11px auto auto;
+  min-inline-size: 36px;
+  inline-size: 36px;
+  min-block-size: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  line-height: 1;
+}
+.purrlix-server-favorite:focus-visible { outline: 2px solid #fdf1ff; outline-offset: -4px; }
+.purrlix-server-card-content { display: grid; grid-template-rows: auto auto auto 1fr; gap: 10px; padding: 14px 13px 17px; min-width: 0; }
+.purrlix-server-card-actions { align-self: end; }
+.purrlix-server-card-actions .btn { min-block-size: 34px; }
+.purrlix-server-card-content h2 { margin: 0; font-size: 20px; line-height: 1.14; overflow-wrap: anywhere; }
+.purrlix-server-address { display: grid; gap: 3px; color: #dacee8; font-size: 10px; font-weight: 750; letter-spacing: .08em; }
+.purrlix-server-address code {
+  display: block;
+  padding: 6px 8px;
+  border: 0;
+  clip-path: var(--px-5);
+  box-shadow: var(--px-well);
+  background: #21182c;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #fff4ff;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.purrlix-server-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; color: #dcd1e9; font-size: 11px; }
+.purrlix-server-status span { display: flex; align-items: center; gap: 5px; font-weight: 800; }
+.purrlix-server-status i { width: 7px; height: 7px; border-radius: 50%; background: #b6a8be; }
+.purrlix-server-status[data-live=true] span { color: #a8f4c3; }
+.purrlix-server-status[data-live=true] i { background: #80eea7; }
+.purrlix-servers-empty { padding: 18px 14px; color: #decfeb; border: 1px dashed #7b658b; background: #251a32; }
+.purrlix-server-dialog { position: fixed; inset: 0; margin: auto; padding: 20px; width: min(410px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; color: #fff; background: #271c3c; border: 2px solid #8a6db9; box-shadow: 0 16px 44px #100921c0; }
+.purrlix-server-dialog::backdrop { background: #100a20bf; }
+.purrlix-server-dialog form { display: grid; gap: 10px; }
+.purrlix-server-dialog h2 { margin: 0; }
+.purrlix-server-dialog p { margin: 0; font-size: 13px; color: #dfd2f1; }
+.purrlix-server-dialog label { display: grid; gap: 5px; font-size: 12px; font-weight: 700; }
+.purrlix-server-dialog input { width: 100%; padding: 7px 9px; color: white; background: #171021; border: 1px solid #7b629f; font: inherit; }
+.purrlix-server-dialog input:focus-visible { outline: 2px solid #d3b9ff; outline-offset: 1px; }
+.purrlix-server-dialog footer { display: flex; gap: 7px; justify-content: flex-end; }
+.purrlix-server-dialog .purrlix-server-error { color: #ffafbe; }
+
+/* The address tile is a real button as well as a readable IP. */
+.purrlix-server-address-quick {
+  appearance:none; width:100%; cursor:pointer; text-align:left; color:inherit;
+  background:#2c2441; border:1px solid #6f518f; box-shadow:0 3px 0 #171027,inset 0 1px #c2a5d848;
+}
+.purrlix-server-address-quick:hover { background:#483361; border-color:#bb93e6; }
+.purrlix-server-address-quick:active { translate:0 2px; box-shadow:0 1px 0 #171027; }
+.purrlix-server-address-quick:focus-visible { outline:2px solid #e2b8ff; outline-offset:2px; }

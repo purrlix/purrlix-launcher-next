@@ -1,0 +1,38 @@
+.purrlix-tools-page {
+  min-block-size: 100%;
+  color: #fbf7ff;
+  background: radial-gradient(ellipse at 24% 0%, #352551 0%, transparent 56%), #181122;
+}
+.purrlix-tools-wrap {
+  inline-size: min(100%, 830px);
+  padding: clamp(18px, 4vw, 42px);
+  margin-inline: auto;
+  display: grid;
+  gap: 18px;
+}
+.purrlix-tools-title { display: grid; gap: 7px; }
+.purrlix-tools-title h1 { margin: 0; font-size: clamp(25px, 4vw, 42px); line-height: 1.1; }
+.purrlix-tools-title p { margin: 0; color: #dfd0f1; }
+.purrlix-tools-title .purrlix-tools-eyebrow {
+  color: #d7b4ff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+.purrlix-hud-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.purrlix-hud-card, .purrlix-hud-setup {
+  padding: 16px;
+  border: 1px solid #75569e;
+  background: #2b203d;
+}
+.purrlix-hud-card { display: flex; align-items: center; gap: 12px; }
+.purrlix-hud-card > svg { width: 22px; height: 22px; color: #d4a6ff; flex: none; }
+.purrlix-hud-card h2, .purrlix-hud-setup h2 { margin: 0 0 5px; font-size: 17px; }
+.purrlix-hud-card p, .purrlix-hud-setup p { margin: 0; color: #ded0f0; }
+.purrlix-hud-setup ol { display: grid; gap: 6px; padding-inline-start: 18px; }
+.purrlix-hud-setup kbd { padding: 2px 5px; border: 1px solid #8d70b4; background: #211631; }
+.purrlix-hud-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-block-start: 15px; }

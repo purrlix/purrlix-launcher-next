@@ -1,0 +1,61 @@
+.pw-screen { height: 100%; min-height: 0; overflow: auto; }
+.pw-layout { display: grid; grid-template-columns: minmax(250px, .88fr) minmax(360px, 1.12fr); gap: 16px; min-height: 450px; height: 100%; padding: 16px; box-sizing: border-box; }
+.pw-stage, .pw-panel { min-width: 0; min-height: 0; border: 1px solid #76539370; border-radius: 16px; background: #1a1128; }
+.pw-stage { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; isolation: isolate; }
+.pw-stage-pixels { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .72; overflow: hidden; }
+.pw-stage-pixels > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pw-stage-title, .pw-stage-footer { display: flex; align-items: center; gap: 8px; padding: 12px; z-index: 1; color: #faf0ff; }
+.pw-stage-title > span:last-child { margin-left: auto; color: #ecd8fc; overflow: hidden; text-overflow: ellipsis; }
+.pw-stage-footer { justify-content: space-between; background: #22143590; }
+.pw-dot { width: 7px; height: 7px; background: #f3a4eb; box-shadow: 0 0 12px #af70fb; }
+.pw-stage-image { position: relative; min-height: 260px; display: grid; place-items: center; }
+.pw-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+.pw-canvas:active { cursor: grabbing; }
+.pw-canvas[hidden] { display: none; }
+.pw-flat { position: absolute; inset: 10% auto 10%; aspect-ratio: 1 / 2; display: grid; place-items: center; }
+.pw-flat .flat-figure { z-index: 1; }
+.pw-flat-accessory { position: absolute; z-index: 2; pointer-events: none; }
+.pw-flat-head { top: -8%; left: 32%; width: 36%; }
+.pw-flat-body { top: 31%; left: 48%; width: 20%; }
+.pw-flat-back { top: 31%; right: -1%; width: 28%; }
+.pw-flat-pet { top: 31%; right: -31%; width: 30%; }
+.pw-flat-cape { position: absolute; left: 20%; top: 27%; width: 59%; height: 59%; background: #aa428b url('/capes/purrlix-pink.png') 22.222% 6.25% / 640% 200%; border: 1px solid #f38bda; transform: rotate(-10deg); image-rendering: pixelated; }
+.pw-stage-image[data-facing='back'] .pw-flat-cape { z-index: 2; }
+.pw-flat-custom-cape { position: absolute; left: 20%; top: 27%; width: 59%; height: 59%; object-fit: contain; image-rendering: pixelated; }
+.pw-stage-image[data-facing='back'] .pw-flat-custom-cape { z-index: 2; }
+.pw-cape-entry { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.pw-cape-entry img { flex: none; width: 42px; height: 34px; object-fit: contain; image-rendering: pixelated; }
+.pw-flat-emote { animation: pw-salute .65s ease-in-out 3; }
+@keyframes pw-salute { 45% { transform: translateY(-8px) rotate(-5deg); } }
+.pw-worn { display: flex; min-width: 0; flex-wrap: wrap; gap: 4px; }
+.pw-worn button { cursor: pointer; width: 26px; height: 26px; padding: 2px; background: #44205b; border: 1px solid #8253ab; border-radius: 4px; }
+.pw-worn svg { width: 100%; height: 100%; display: block; }
+.pw-panel { display: flex; flex-direction: column; overflow: auto; gap: 13px; padding: 16px; }
+.pw-header h2 { color: #fff6ff; margin: 3px 0 5px; font-size: 26px; }
+.pw-header p, .pw-item p, .pw-muted { color: #d7c7e6; margin: 0; }
+.pw-kicker { color: #f2a9e8 !important; font-size: 10px; letter-spacing: 1.2px; font-weight: 800; }
+.pw-panel .ch-secs { flex-wrap: wrap; gap: 4px; }
+.pw-panel .ch-slot { min-width: 49px; }
+.pw-content { padding-top: 5px; min-height: 140px; }
+.pw-collection { display: grid; gap: 10px; }
+.pw-item-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; color: #dec7ef; font-size: 11px; font-weight: 700; }
+.pw-item-tags .pw-item-equipped { color: #a7efcf; }
+.pw-item .pw-game-note { margin-top: 5px; font-size: 12px; color: #cab4db; }
+.pw-content .btn { white-space: normal; }
+.pw-item { display: grid; grid-template-columns: 102px minmax(0, 1fr); align-items: center; gap: 15px; background: #291938; border: 1px solid #80579c70; border-radius: 12px; padding: 12px; }
+.pw-item[data-equipped=true] { border-color: #d68df3; }
+.pw-art { display: grid; place-items: center; height: 92px; border-radius: 8px; background: radial-gradient(#5b3978, #22142d); }
+.pw-art svg { width: 66px; height: 66px; filter: drop-shadow(0 3px #170e23); }
+.pw-cape-art { width: 40px; height: 64px; margin-top: 1px; background-image: url('/capes/purrlix-pink.png'); background-size: 256px 128px; background-position: -48px -4px; image-rendering: pixelated; filter: drop-shadow(0 3px #170e23); }
+.pw-item h3 { color: #fff4fd; margin: 3px 0 5px; font-size: 18px; }
+.pw-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.pw-item .pw-actions { margin-top: 10px; }
+.pw-shelf { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.pw-row { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; background: #291938; border-radius: 8px; color: #f2e7fc; }
+.pw-status { min-height: 1.4em; color: #f6bbf1; margin: 8px 0 0; }
+@media (max-width: 760px) { .pw-layout { height: auto; grid-template-columns: 1fr; } .pw-stage { min-height: 350px; } .pw-panel { overflow: visible; } }
+@media (max-width: 420px) { .pw-item { grid-template-columns: 65px minmax(0, 1fr); } .pw-art svg { width: 45px; height: 45px; } }
+@media (prefers-reduced-motion: reduce) { .pw-flat-emote { animation: none; } }
+
+/* Wider wing silhouette in the fallback when WebGL is unavailable. */
+.pw-flat-back[data-item-id="purrlix-jade-pinions"] { width: 95%; right: -44%; }
