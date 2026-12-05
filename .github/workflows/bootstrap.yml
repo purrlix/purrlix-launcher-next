@@ -1,0 +1,515 @@
+name: Initialize Purrlix Launcher Next and build Windows
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bootstrap.yml']
+jobs:
+  import_source:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      source_sha: ${{ steps.import.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import and verify pinned launcher source
+        id: import
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "purrlix/purrlix-launcher-next"
+          test ! -e .purrlix-source-imported
+          destination="$PWD"
+          donor="$(mktemp -d)"
+          git clone --no-checkout --single-branch --branch purrlix-windows-wardrobe https://github.com/purrlix/launcher.git "$donor"
+          git -C "$donor" -c core.autocrlf=false checkout --detach 6405304f023a7b9cba2cec0502254d6049043c48
+          cd "$donor"
+          test "$(git rev-parse HEAD)" = 6405304f023a7b9cba2cec0502254d6049043c48
+          python3 .purrlix-build/apply-overlay.py
+          cat > "$RUNNER_TEMP/wide-jade.patch" <<'PURRLIX_PATCH'
+          diff --git a/src/lib/purrlixCosmeticModel.ts b/src/lib/purrlixCosmeticModel.ts
+          --- a/src/lib/purrlixCosmeticModel.ts
+          +++ b/src/lib/purrlixCosmeticModel.ts
+          @@ -1,4 +1,4 @@
+          -import { BoxGeometry, Group, Mesh, MeshLambertMaterial } from 'three'
+          +import { BoxGeometry, ExtrudeGeometry, Group, Mesh, MeshLambertMaterial, Shape } from 'three'
+           import type { CosmeticAnchorName, SkinViewEngine } from '../vendor/mine3d'
+           import { listTextures } from '../ipc/commands'
+           import { PURRLIX_CAPE_URL, localCapeFile, PURRLIX_FOX_ID, PURRLIX_COMET_ID, PURRLIX_MOTH_ID, PURRLIX_PINIONS_ID, PURRLIX_LANTERN_ID, PURRLIX_EMBER_ID, PURRLIX_PRISM_ID, type LocalLook, type WardrobeSlot } from './purrlixWardrobe'
+          @@ -68,20 +68,67 @@
+             }
+             if (worn.back === PURRLIX_PINIONS_ID) {
+               const g = group('back', 'body')
+          -    const wings = [-1,1].map((side) => {
+          -      const wing=new Group(); g.add(wing); wing.position.set(2.2*side,3.15,worn.cape ? -4.0 : -3.1)
+          -      wing.scale.set(1.28, 1.12, 1)
+          -      cube(wing,4.3,1.25,1.0,2.1*side,2.15,.16,0xd2ffe8).rotation.z=side*.26
+          -      for (let i=0;i<5;i++) {
+          -        const feather=cube(wing,2.0,6.0-i*.52,.72,(1.1+i*1.55)*side,1.3-i*.75,-i*.18,[0xb4f9df,0x8fe7bd,0x65d6ac,0x42b694,0x328a7b][i])
+          -        feather.rotation.z=side*-(.7+i*.11)
+          -      }
+          -      return wing
+          +    // The mirrored shoulder and outer joint have independent motion. Three
+          +    // feather rows build a silhouette with tapered tips instead of cuboids.
+          +    const feather = (parent: Group, length: number, half: number, x: number, y: number, z: number, tilt: number, color: number) => {
+          +      const shape = new Shape()
+          +      shape.moveTo(0, .4)
+          +      shape.bezierCurveTo(half * .86, -length * .05, half * 1.11, -length * .49, half * .48, -length * .77)
+          +      shape.quadraticCurveTo(half * .19, -length * .95, -.18, -length)
+          +      shape.bezierCurveTo(-half * .73, -length * .79, -half * 1.03, -length * .48, -half * .79, -length * .18)
+          +      shape.quadraticCurveTo(-half * .53, -.28, 0, .4)
+          +      const material = new MeshLambertMaterial({ color })
+          +      materials.push(material)
+          +      const mesh = new Mesh(new ExtrudeGeometry(shape, {
+          +        depth: .19, bevelEnabled: true, bevelSize: .09, bevelThickness: .07,
+          +        bevelSegments: 1, curveSegments: 5, steps: 1,
+          +      }), material)
+          +      mesh.position.set(x, y, z)
+          +      mesh.rotation.z = tilt
+          +      parent.add(mesh)
+          +    }
+          +    const wings = [-1, 1].map((side) => {
+          +      const root = new Group()
+          +      g.add(root)
+          +      root.position.set(side * 1.85, 4.0, worn.cape ? -4.6 : -3.65)
+          +      const shoulder = new Group()
+          +      shoulder.scale.x = side
+          +      root.add(shoulder)
+          +      const wrist = new Group()
+          +      shoulder.add(wrist)
+          +      wrist.position.set(7.9, 3.15, -.35)
+          +      // Long outer flight feathers flow back rather than sitting parallel.
+          +      for (let i = 0; i < 7; i++) {
+          +        feather(wrist, 11.7 - i * .68, 1.14, .4 + i * .46, .7 - i * .46, -.2 - i * .10,
+          +          1.92 - i * .165, [0xe8fff3,0xd3f6e8,0xb9eadb,0x9fddcd,0x81cdbd,0x68bcae,0x52a795][i])
+          +      }
+          +      for (let i = 0; i < 7; i++) {
+          +        feather(shoulder, 7.4 - i * .47, .91, 7.75 - i * .90, 3.75 - i * .41, .08 + i * .11,
+          +          1.08 - i * .11, [0xa5efd8,0xa0e4d2,0x89dbbf,0x71cbad,0x5ab99d,0x4aa188,0x3d8a78][i])
+          +      }
+          +      for (let i = 0; i < 6; i++) {
+          +        feather(shoulder, 4.9 - i * .41, .74, 7.6 - i * 1.08, 3.84 - i * .39, .82 + i * .04,
+          +          1.47 - i * .084, [0xe0fff7,0xc8f7ec,0xa7ebdc,0x87d9c7,0x73c0b9,0x66aaa6][i])
+          +      }
+          +      for (let i = 0; i < 4; i++) {
+          +        feather(wrist, 5.75 - i * .41, .74, .3 + .57 * i, .95 - i * .56, .57 + i * .08,
+          +          1.78 - i * .17, [0xeefff9,0xd9f9ee,0xbef0df,0x95e0cf][i])
+          +      }
+          +      return { root, wrist, side }
+               })
+          -    let t=0
+          -    const animate=(dt:number) => { t+=Math.min(.05,dt); for (const [i,w] of wings.entries()) w.rotation.y=(i ? 1 : -1)*(.34 + .34*Math.sin(4.1*t)) }
+          +    let t = 0
+          +    const animate = (dt: number) => {
+          +      t += Math.min(.05, Math.max(0, dt))
+          +      const beat = t * 3.8
+          +      for (const { root, wrist, side } of wings) {
+          +        root.rotation.y = -side * (.13 + .24 * Math.sin(beat))
+          +        root.rotation.z = side * (.10 + .11 * Math.cos(beat))
+          +        wrist.rotation.y = -.28 - .28 * Math.sin(beat - .72)
+          +        wrist.rotation.z = .06 + .13 * Math.cos(beat - .72)
+          +      }
+          +    }
+               animate(0)
+          -    items[items.length - 1].animate=animate
+          +    items[items.length - 1].animate = animate
+             } else if (worn.back === PURRLIX_COMET_ID) {
+               const g=group('back','body')
+               const z=worn.cape ? -6.2 : -4.7
+          diff --git a/src/lib/purrlixWardrobe.ts b/src/lib/purrlixWardrobe.ts
+          --- a/src/lib/purrlixWardrobe.ts
+          +++ b/src/lib/purrlixWardrobe.ts
+          @@ -38,7 +38,7 @@
+             { id: PURRLIX_BACKPACK_ID, slot: 'back', name: 'Pixel Pack', description: 'A two-tone explorer backpack.', tint: '#63d9d7' },
+             { id: 'purrlix-orbit', slot: 'pet', name: 'Orbit Buddy', description: 'A tiny hovering cube with a star antenna.', tint: '#93e7f3' },
+             { id: PURRLIX_EMBER_ID, slot: 'pet', name: 'Ember Buddy', description: 'A small flame sprite with copper wings.', tint: '#ffa868' },
+          -  { id: PURRLIX_PINIONS_ID, slot: 'back', name: 'Jade Pinions', description: 'Layered jade feathers fan out and gently flap behind you.', tint: '#6de8bd' },
+          +  { id: PURRLIX_PINIONS_ID, slot: 'back', name: 'Jade Pinions', description: 'Wide, tapered jade feathers with separate shoulder and wingtip motion.', tint: '#6de8bd' },
+             { id: PURRLIX_MOTH_ID, slot: 'pet', name: 'Moon Moth', description: 'A moonlit moth with ivory wings and violet markings.', tint: '#e7d5ff' },
+             { id: PURRLIX_LANTERN_ID, slot: 'body', name: 'Lantern Pin', description: 'A small brass lantern with a softly pulsing amber core.', tint: '#ffc779' },
+             { id: PURRLIX_FOX_ID, slot: 'pet', name: 'Sunfox', description: 'A bright copper fox with a white-tipped swaying tail.', tint: '#ffc981' },
+          diff --git a/src/components/character/PurrlixWardrobeArt.tsx b/src/components/character/PurrlixWardrobeArt.tsx
+          --- a/src/components/character/PurrlixWardrobeArt.tsx
+          +++ b/src/components/character/PurrlixWardrobeArt.tsx
+          @@ -11,7 +11,7 @@
+                 {slot === 'body' && itemId === PURRLIX_LANTERN_ID && <><path d="M12 4h8v4h5v17H7V8h5z"/><path fill={shadow} d="M10 11h12v11H10z"/><path fill={foreground} d="M13 13h6v7h-6z"/></>}
+                 {slot === 'body' && itemId !== PURRLIX_PRISM_ID && itemId !== PURRLIX_LANTERN_ID && <><path fill={shadow} d="M12 5h8v5h7v8h-4v8H9v-8H5v-8h7z"/><path d="M14 7h4v6h7v4h-6v6h-6v-6H7v-4h7z"/><path fill={foreground} d="M14 13h4v4h-4z"/></>}
+                 {slot === 'back' && itemId === PURRLIX_COMET_ID && <><path d="M10 5h12v4h4v17h-4v3H10v-3H6V9h4z"/><path fill={shadow} d="M11 11h10v10H11z"/><path fill={foreground} d="M13 13h6v6h-6zM6 25h4v6H6zm16 0h4v6h-4z"/></>}
+          -      {slot === 'back' && itemId === PURRLIX_PINIONS_ID && <><path d="M2 6h4v3h4v3h4v13h-3v-4H7v-4H4v-4H2zm28 0h-4v3h-4v3h-4v13h3v-4h4v-4h3v-4h2z"/><path fill={foreground} d="M4 8h2v4H4zm3 4h3v3H7zm21-4h-2v4h2zm-3 4h-3v3h3z"/></>}
+          +      {slot === 'back' && itemId === PURRLIX_PINIONS_ID && <><path d="M1 7c9-3 14 0 15 8C17 7 22 4 31 7l-6 4 5-1-9 6 6-2-9 7 5-2-6 8h-2l-6-8 5 2-9-7 6 2-9-6 5 1z"/><path fill={foreground} d="M3 7c7-1 11 1 12 6L8 10zm26 0c-7-1-11 1-12 6l7-3z"/></>}
+                 {slot === 'back' && itemId !== PURRLIX_PINIONS_ID && itemId !== PURRLIX_COMET_ID && <><path d="M10 6h12v3h4v18H6V9h4z"/><path fill={shadow} d="M9 11h14v6H9z"/><path fill={foreground} d="M12 20h8v3h-8z"/></>}
+                 {slot === 'pet' && itemId === PURRLIX_EMBER_ID && <><path d="M13 2h4v5h4v4h4v4h5v7h-7v5H9v-5H2v-7h6v-4h5z"/><path fill={shadow} d="M10 14h12v10H10z"/><path fill={foreground} d="M12 16h3v3h-3zm5 0h3v3h-3zM13 8h4v4h-4z"/></>}
+                 {slot === 'pet' && itemId === PURRLIX_FOX_ID && <><path d="M4 5h4v7h16V5h4v15h-4v5h-5v3h-6v-3H8v-5H4z"/><path fill={foreground} d="M8 18h6v3h4v-3h6v5h-6v4h-4v-4H8z"/><path fill={shadow} d="M9 15h3v3H9zm11 0h3v3h-3zm-6 7h4v3h-4z"/></>}
+          diff --git a/src/styles/pixel/purrlix-wardrobe.css b/src/styles/pixel/purrlix-wardrobe.css
+          --- a/src/styles/pixel/purrlix-wardrobe.css
+          +++ b/src/styles/pixel/purrlix-wardrobe.css
+          @@ -56,3 +56,6 @@
+           @media (max-width: 760px) { .pw-layout { height: auto; grid-template-columns: 1fr; } .pw-stage { min-height: 350px; } .pw-panel { overflow: visible; } }
+           @media (max-width: 420px) { .pw-item { grid-template-columns: 65px minmax(0, 1fr); } .pw-art svg { width: 45px; height: 45px; } }
+           @media (prefers-reduced-motion: reduce) { .pw-flat-emote { animation: none; } }
+          +
+          +/* Wider wing silhouette in the fallback when WebGL is unavailable. */
+          +.pw-flat-back[data-item-id="purrlix-jade-pinions"] { width: 95%; right: -44%; }
+          PURRLIX_PATCH
+          git apply --ignore-space-change --check "$RUNNER_TEMP/wide-jade.patch"
+          git apply --ignore-space-change "$RUNNER_TEMP/wide-jade.patch"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          root=Path.cwd()
+          pins=dict(re.findall(r"'(Purrlix-Client-Fabric-1\.21[.\d]*\.jar)': '([0-9a-f]{64})'",(root/'.purrlix-build/apply-overlay.py').read_text()))
+          assert len(pins)==12
+          for path in root.rglob('*.jar'):
+              if '.purrlix-build' in path.parts or '.git' in path.parts: continue
+              assert path.parent==root/'src-tauri/resources'
+              assert hashlib.sha256(path.read_bytes()).hexdigest()==pins.get(path.name)
+          art=(root/'public/plus/rig-26.webp').read_bytes()
+          assert hashlib.sha256(art).hexdigest()=='ee3820d01772ce6c5a2d96d7b072132f125980b39692019601c1f7d0ab9c5e47'
+          (root/'public/plus/hero-gold.webp').write_bytes(art)
+          PY
+          python3 scripts/purrlix-default-skins.py
+          rsync -a --exclude=.git --exclude=.purrlix-build --exclude=/.github/workflows/ --exclude=node_modules --exclude=target --exclude=dist --exclude=.env --exclude='*.pem' --exclude='*.pfx' --exclude='*.key' --exclude='*.mrpack' "$donor/" "$destination/"
+          cd "$destination"
+          cat > .github/workflows/windows.yml <<'PURRLIX_WINDOWS'
+          name: Purrlix Launcher Next Windows
+          
+          on:
+            workflow_dispatch:
+            push:
+              branches: [main]
+          
+          permissions:
+            contents: read
+          
+          concurrency:
+            group: purrlix-next-${{ github.ref }}
+            cancel-in-progress: true
+          
+          jobs:
+            desktop:
+              name: ${{ matrix.label }}
+              runs-on: ${{ matrix.runner }}
+              timeout-minutes: 75
+              strategy:
+                fail-fast: false
+                matrix:
+                  include:
+                    - label: Windows x64
+                      runner: windows-2022
+                      target: x86_64-pc-windows-msvc
+                      bundle: nsis
+                      extension: exe
+                      artifact: Purrlix-Launcher-Next-Windows-x64
+              env:
+                PURRLIX_MS_CLIENT_ID: ${{ vars.PURRLIX_MS_CLIENT_ID }}
+                TARGET: ${{ matrix.target }}
+                BUNDLE: ${{ matrix.bundle }}
+                BUNDLE_EXTENSION: ${{ matrix.extension }}
+                PLATFORM_NAME: ${{ matrix.label }}
+                CARGO_TERM_COLOR: always
+              steps:
+                - uses: actions/checkout@v4
+                  with:
+                    persist-credentials: false
+                    fetch-depth: 0
+          
+                - uses: actions/setup-python@v5
+                  with:
+                    python-version: '3.12'
+          
+                - name: Apply source overlay when present
+                  if: ${{ hashFiles('.purrlix-build/apply-overlay.py') != '' }}
+                  run: python .purrlix-build/apply-overlay.py
+          
+                - name: Replace private-preview artwork for distribution
+                  shell: bash
+                  run: |
+                    python - <<'PY'
+                    import hashlib
+                    from pathlib import Path
+                    # Use Purrlix's existing generated purple landscape, not the base game's hero art.
+                    art = Path('public/plus/rig-26.webp').read_bytes()
+                    if hashlib.sha256(art).hexdigest() != 'ee3820d01772ce6c5a2d96d7b072132f125980b39692019601c1f7d0ab9c5e47':
+                        raise SystemExit('Purrlix-specific replacement artwork is missing or has changed.')
+                    Path('public/plus/hero-gold.webp').write_bytes(art)
+                    PY
+          
+                - name: Install Linux build dependencies
+                  if: runner.os == 'Linux'
+                  shell: bash
+                  run: |
+                    sudo apt-get update
+                    sudo apt-get install -y build-essential pkg-config file patchelf libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev libxdo-dev libasound2-dev libssl-dev libdbus-1-dev
+                    echo "RUSTUP_HOME=$HOME/.rustup" >> "$GITHUB_ENV"
+                    echo "CARGO_HOME=$HOME/.cargo" >> "$GITHUB_ENV"
+                    echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          
+                - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
+                  with:
+                    targets: ${{ matrix.target }}
+          
+                - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+                  with:
+                    bun-version: '1.4.5'
+          
+                - run: bun install --frozen-lockfile
+                - run: python scripts/purrlix-default-skins.py
+          
+                - name: Test free Purrlix cosmetics
+                  run: bun test src/lib/purrlixWardrobe.test.ts
+          
+                - name: Build launcher and native package
+                  shell: bash
+                  run: |
+                    bun run tauri build --ci --target "$TARGET" --bundles "$BUNDLE" -- --locked
+          
+                - name: Test Fabric Auto Mods and exact private JAR on Windows
+                  shell: bash
+                  working-directory: src-tauri
+                  run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked private_client_setup_tests
+          
+                - name: Test modpack export metadata migration
+                  shell: bash
+                  working-directory: src-tauri
+                  run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked export_name_tests
+          
+                - name: Test Purrlix Discord activity
+                  shell: bash
+                  working-directory: src-tauri
+                  run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked discord::tests
+          
+                - name: Verify and stage package
+                  shell: bash
+                  run: |
+                    python - <<'PY'
+                    import hashlib
+                    import os
+                    import pathlib
+                    import shutil
+                    import subprocess
+                    import tempfile
+          
+                    base = pathlib.Path('src-tauri/target') / os.environ['TARGET'] / 'release' / 'bundle' / os.environ['BUNDLE']
+                    packages = sorted(base.glob('*.' + os.environ['BUNDLE_EXTENSION']))
+                    if len(packages) != 1 or packages[0].stat().st_size == 0:
+                        raise SystemExit(f'Expected one nonempty package in {base}; found {packages}')
+                    package = packages[0]
+                    if os.environ['BUNDLE'] == 'deb':
+                        with tempfile.TemporaryDirectory() as work:
+                            subprocess.run(['dpkg-deb', '-x', str(package), work], check=True)
+                            subprocess.run([str(pathlib.Path(work) / 'usr/bin/purrlix-launcher'), '--version'], check=True, timeout=20)
+                    if os.environ['BUNDLE'] == 'dmg':
+                        subprocess.run(['hdiutil', 'verify', str(package.resolve())], check=True, timeout=120)
+                    if os.environ['BUNDLE'] == 'nsis':
+                        with package.open('rb') as f:
+                            if f.read(2) != b'MZ':
+                                raise SystemExit(f'Invalid Windows executable header: {package}')
+          
+                    out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'purrlix-binaries'
+                    out.mkdir()
+                    for item in [package, *map(pathlib.Path, ('LICENSE', 'NOTICE', 'THIRD-PARTY.md', 'TRADEMARK.md'))]:
+                        shutil.copy2(item, out / item.name)
+                    with package.open('rb') as f:
+                        digest = hashlib.file_digest(f, 'sha256').hexdigest()
+                    (out / 'SHA256SUMS.txt').write_text(f'{digest}  {package.name}\n', encoding='utf-8')
+                    source = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/tree/{os.environ['GITHUB_SHA']}"
+                    notes = [
+                        f"Purrlix Launcher: {os.environ['PLATFORM_NAME']}",
+                        f"Corresponding GPL source: {source}",
+                        'Development build. No Windows Authenticode signature or macOS notarization is provided.',
+                        'Minecraft Java and a Minecraft account are not bundled.',
+                      'Open Client > Install Splash Fix JAR and select your own verified 0.2.55 JAR. Matching Fabric API is installed automatically.',
+                      'This launcher does not bundle your private JAR or auto-install the old Purrlix HUD. The chosen JAR has a 1.21.11 build only.',
+                      'The imported cosmetic catalog may depend on external services. The installer does not unlock or guarantee access to it.',
+                      'New Fabric builds default to version-matched Fabric API, Sodium, Lithium and FerriteCore. Third-party packs are unchanged.',
+                      'Custom cape PNGs saved in Cosmetics > Capes remain local to the launcher lobby.',
+                      'Servers is a separate launcher tab with saved addresses, banners, favorites and on-demand status.',
+                    ]
+                    (out / 'BUILD-INFO.txt').write_text('\n'.join(notes) + '\n', encoding='utf-8')
+                    with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+                        f.write(f"**{notes[0]}**: `{package.name}` is in the downloadable artifact ZIP.\n")
+                    PY
+          
+                - name: Upload binary ZIP artifact
+                  uses: actions/upload-artifact@v4
+                  with:
+                    name: ${{ matrix.artifact }}
+                    path: ${{ runner.temp }}/purrlix-binaries/
+                    if-no-files-found: error
+                    compression-level: 0
+                    retention-days: 14
+          PURRLIX_WINDOWS
+          cat > PURRLIX-NEXT.md <<'PURRLIX_NOTE'
+          # Purrlix Launcher Next
+          
+          Private launcher source; the original license, notices and attribution remain included.
+          See the Windows workflow for setup and build steps.
+          The private Splash Fix JAR and API credentials are not included.
+          Jade Pinions use tapered feathers and separate shoulder and wingtip motion in the launcher.
+          Purrlix Scout is the proposed AI name. The current Crash Guide works offline.
+          PURRLIX_NOTE
+          printf '%s\n' 6405304f023a7b9cba2cec0502254d6049043c48 > .purrlix-source-imported
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git commit -m 'Import launcher source and wide layered Jade Pinions'
+          git push origin HEAD:main
+          echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  desktop:
+    needs: import_source
+    permissions:
+      contents: read
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Windows x64
+            runner: windows-2022
+            target: x86_64-pc-windows-msvc
+            bundle: nsis
+            extension: exe
+            artifact: Purrlix-Launcher-Next-Windows-x64
+    env:
+      PURRLIX_MS_CLIENT_ID: ${{ vars.PURRLIX_MS_CLIENT_ID }}
+      PURRLIX_SOURCE_SHA: ${{ needs.import_source.outputs.source_sha }}
+      TARGET: ${{ matrix.target }}
+      BUNDLE: ${{ matrix.bundle }}
+      BUNDLE_EXTENSION: ${{ matrix.extension }}
+      PLATFORM_NAME: ${{ matrix.label }}
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.import_source.outputs.source_sha }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Apply source overlay when present
+        if: ${{ hashFiles('.purrlix-build/apply-overlay.py') != '' }}
+        run: python .purrlix-build/apply-overlay.py
+
+      - name: Replace private-preview artwork for distribution
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          # Use Purrlix's existing generated purple landscape, not the base game's hero art.
+          art = Path('public/plus/rig-26.webp').read_bytes()
+          if hashlib.sha256(art).hexdigest() != 'ee3820d01772ce6c5a2d96d7b072132f125980b39692019601c1f7d0ab9c5e47':
+              raise SystemExit('Purrlix-specific replacement artwork is missing or has changed.')
+          Path('public/plus/hero-gold.webp').write_bytes(art)
+          PY
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config file patchelf libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev libxdo-dev libasound2-dev libssl-dev libdbus-1-dev
+          echo "RUSTUP_HOME=$HOME/.rustup" >> "$GITHUB_ENV"
+          echo "CARGO_HOME=$HOME/.cargo" >> "$GITHUB_ENV"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.4.5'
+
+      - run: bun install --frozen-lockfile
+      - run: python scripts/purrlix-default-skins.py
+
+      - name: Test free Purrlix cosmetics
+        run: bun test src/lib/purrlixWardrobe.test.ts
+
+      - name: Build launcher and native package
+        shell: bash
+        run: |
+          bun run tauri build --ci --target "$TARGET" --bundles "$BUNDLE" -- --locked
+
+      - name: Test Fabric Auto Mods and exact private JAR on Windows
+        shell: bash
+        working-directory: src-tauri
+        run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked private_client_setup_tests
+
+      - name: Test modpack export metadata migration
+        shell: bash
+        working-directory: src-tauri
+        run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked export_name_tests
+
+      - name: Test Purrlix Discord activity
+        shell: bash
+        working-directory: src-tauri
+        run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked discord::tests
+
+      - name: Verify and stage package
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          import pathlib
+          import shutil
+          import subprocess
+          import tempfile
+
+          base = pathlib.Path('src-tauri/target') / os.environ['TARGET'] / 'release' / 'bundle' / os.environ['BUNDLE']
+          packages = sorted(base.glob('*.' + os.environ['BUNDLE_EXTENSION']))
+          if len(packages) != 1 or packages[0].stat().st_size == 0:
+              raise SystemExit(f'Expected one nonempty package in {base}; found {packages}')
+          package = packages[0]
+          if os.environ['BUNDLE'] == 'deb':
+              with tempfile.TemporaryDirectory() as work:
+                  subprocess.run(['dpkg-deb', '-x', str(package), work], check=True)
+                  subprocess.run([str(pathlib.Path(work) / 'usr/bin/purrlix-launcher'), '--version'], check=True, timeout=20)
+          if os.environ['BUNDLE'] == 'dmg':
+              subprocess.run(['hdiutil', 'verify', str(package.resolve())], check=True, timeout=120)
+          if os.environ['BUNDLE'] == 'nsis':
+              with package.open('rb') as f:
+                  if f.read(2) != b'MZ':
+                      raise SystemExit(f'Invalid Windows executable header: {package}')
+
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'purrlix-binaries'
+          out.mkdir()
+          for item in [package, *map(pathlib.Path, ('LICENSE', 'NOTICE', 'THIRD-PARTY.md', 'TRADEMARK.md'))]:
+              shutil.copy2(item, out / item.name)
+          with package.open('rb') as f:
+              digest = hashlib.file_digest(f, 'sha256').hexdigest()
+          (out / 'SHA256SUMS.txt').write_text(f'{digest}  {package.name}\n', encoding='utf-8')
+          source = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/tree/{os.environ['PURRLIX_SOURCE_SHA']}"
+          notes = [
+              f"Purrlix Launcher: {os.environ['PLATFORM_NAME']}",
+              f"Corresponding GPL source: {source}",
+              'Development build. No Windows Authenticode signature or macOS notarization is provided.',
+              'Minecraft Java and a Minecraft account are not bundled.',
+            'Open Client > Install Splash Fix JAR and select your own verified 0.2.55 JAR. Matching Fabric API is installed automatically.',
+            'This launcher does not bundle your private JAR or auto-install the old Purrlix HUD. The chosen JAR has a 1.21.11 build only.',
+            'The imported cosmetic catalog may depend on external services. The installer does not unlock or guarantee access to it.',
+            'New Fabric builds default to version-matched Fabric API, Sodium, Lithium and FerriteCore. Third-party packs are unchanged.',
+            'Custom cape PNGs saved in Cosmetics > Capes remain local to the launcher lobby.',
+            'Servers is a separate launcher tab with saved addresses, banners, favorites and on-demand status.',
+          ]
+          (out / 'BUILD-INFO.txt').write_text('\n'.join(notes) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write(f"**{notes[0]}**: `{package.name}` is in the downloadable artifact ZIP.\n")
+          PY
+
+      - name: Upload binary ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ runner.temp }}/purrlix-binaries/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
