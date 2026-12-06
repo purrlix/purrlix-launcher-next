@@ -112,7 +112,7 @@ export function ClassicHome({ on }: { on: boolean }) {
     )
   } else {
     heroName = t('Своя сборка за минуту')
-    heroEyebrow = 'Purrlix Launcher'
+    heroEyebrow = 'Zero Client'
     heroMeta = (
       <>
         <span className="pill">{t('Minecraft и Java поставим сами')}</span>

@@ -12,7 +12,7 @@ export function PurrlixHud() {
   const locking = useRef(false)
   async function setup() {
     if (locking.current) return
-    if (!hasTauri()) { showToast('Open the Windows launcher to import your Purrlix pack.', 'error'); return }
+    if (!hasTauri()) { showToast('Open the Windows launcher to import your compatible client JAR.', 'error'); return }
     locking.current = true
     setBusy(true)
     try {
@@ -35,8 +35,8 @@ export function PurrlixHud() {
     <div className="purrlix-tools-wrap">
       <div className="purrlix-tools-title">
         <p className="purrlix-tools-eyebrow">YOUR PRIVATE BUILD</p>
-        <h1 id="purrlix-client-title">Purrlix Client</h1>
-        <p>Import your exact Splash Fix JAR and launch it from Home. Your existing builds and worlds stay as they are.</p>
+        <h1 id="purrlix-client-title">Client setup</h1>
+        <p>Import a verified, compatible Fabric client JAR and launch it from Home. Your existing builds and worlds stay as they are.</p>
       </div>
       <div className="purrlix-hud-grid">
         <article className="purrlix-hud-card"><Icon id="i-blocks" /><div><h2>Single client profile</h2><p>The launcher adds the verified JAR and matching Fabric API to a new profile.</p></div></article>
@@ -49,7 +49,7 @@ export function PurrlixHud() {
         <label><input type="checkbox" checked={performance} disabled={busy}
           onChange={(event) => setPerformance(event.target.checked)} /> Auto-install Sodium, Lithium and FerriteCore where compatible</label>
         <div className="purrlix-hud-actions">
-          <button type="button" className="btn md primary" disabled={busy} onClick={() => void setup()}>{busy ? 'Importing…' : 'Install Splash Fix JAR'}</button>
+          <button type="button" className="btn md primary" disabled={busy} onClick={() => void setup()}>{busy ? 'Importing…' : 'Import verified JAR'}</button>
           <button type="button" className="btn md secondary" onClick={() => setScreen('builds')}>Open My builds</button>
         </div>
       </div>

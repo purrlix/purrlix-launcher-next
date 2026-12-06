@@ -102,3 +102,14 @@
 .pl-project-open:active::after { background:#160b2f40; }
 .pl-project-open:focus-visible { outline:2px solid #e2b8ff; outline-offset:-3px; }
 .pl-project-card:focus-within { border-color:#b783eb; }
+
+/* Pre-blurred once at generation time, not a live full-window backdrop filter. */
+:root:root .screen.purrlix-library.zero-mods { background: linear-gradient(#091c2ad9,#091c2aef),url('/zero/mods-glass.webp') center top / cover no-repeat fixed; }
+.zero-mods .pl-toolbar { background:#0b2334f2; border-color:#31555c; }
+.zero-mods .pl-project-card,.zero-mods .pl-target,.zero-mods .pl-search > div { background:#142d41c7; border-color:#498b8b77; border-radius:9px; }
+.zero-mods .pl-project-kicker,.zero-mods .pl-section-head > span { color:#a0decf; }
+.zero-mods .pl-project-body p { color:#d1e4e3; }
+.zero-mods .pl-project-art { border-radius:8px 8px 0 0; }
+.zero-mods .btn { clip-path:none; border-radius:7px; --px-ft:transparent; --px-fb:transparent; }
+.zero-mods .btn.primary { background:#72e5c5; border:1px solid #87efda; color:#082b36; box-shadow:none; }
+.zero-mods .btn.primary:hover { background:#a1ffe3; }

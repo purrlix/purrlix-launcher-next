@@ -1,4 +1,4 @@
-name: Purrlix Launcher Next Windows
+name: Zero Client Windows
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
             target: x86_64-pc-windows-msvc
             bundle: nsis
             extension: exe
-            artifact: Purrlix-Launcher-Next-Windows-x64
+            artifact: Zero-Client-Windows-x64
     env:
       PURRLIX_MS_CLIENT_ID: ${{ vars.PURRLIX_MS_CLIENT_ID }}
       TARGET: ${{ matrix.target }}
@@ -142,13 +142,13 @@ jobs:
           (out / 'SHA256SUMS.txt').write_text(f'{digest}  {package.name}\n', encoding='utf-8')
           source = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/tree/{os.environ['GITHUB_SHA']}"
           notes = [
-              f"Purrlix Launcher: {os.environ['PLATFORM_NAME']}",
+              f"Zero Client: {os.environ['PLATFORM_NAME']}",
               f"Corresponding GPL source: {source}",
               'Development build. No Windows Authenticode signature or macOS notarization is provided.',
               'Minecraft Java and a Minecraft account are not bundled.',
-            'Open Client > Install Splash Fix JAR and select your own verified 0.2.55 JAR. Matching Fabric API is installed automatically.',
-            'This launcher does not bundle your private JAR or auto-install the old Purrlix HUD. The chosen JAR has a 1.21.11 build only.',
-            'The imported cosmetic catalog may depend on external services. The installer does not unlock or guarantee access to it.',
+            'Client setup accepts the previously verified legacy input only. A new private Fabric mod is not bundled.',
+            'This installer does not auto-install a client mod or change Minecraft’s native loading screen by itself.',
+            'Launcher cosmetics are not evidence of in-game compatibility.',
             'New Fabric builds default to version-matched Fabric API, Sodium, Lithium and FerriteCore. Third-party packs are unchanged.',
             'Custom cape PNGs saved in Cosmetics > Capes remain local to the launcher lobby.',
             'Servers is a separate launcher tab with saved addresses, banners, favorites and on-demand status.',

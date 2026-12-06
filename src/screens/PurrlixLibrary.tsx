@@ -5,7 +5,6 @@ import { installContent, installModpack } from '../ipc/commands'
 import { hasTauri } from '../ipc/tauri'
 import { MODRINTH_API, openExt } from '../lib/api'
 import { LOADER_NAME } from '../lib/format'
-import { PURRLIX_HUD_VERSION, setupPurrlixClient } from '../lib/setupPurrlixClient'
 import { uiConfirm } from '../state/confirm'
 import { openBuildSettings, type InstanceContentKind } from '../state/instance'
 import { useLobby } from '../state/lobbyMode'
@@ -87,8 +86,6 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
   const [error, setError] = useState('')
   const [installing, setInstalling] = useState<string | null>(null)
   const [installResult, setInstallResult] = useState('')
-  const creatingClient = useRef(false)
-  const [clientBusy, setClientBusy] = useState(false)
   const activeLoader = active?.loader?.toLowerCase() || (active?.fabric ? 'fabric' : 'vanilla')
   const writableBuild = !!active && !guarded.includes(active.name)
   const confirmInstall = useRef(false)
@@ -117,23 +114,6 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
 
   useEffect(() => { if (startOnMods) void runSearch('', 'mod') }, [startOnMods])
 
-
-  async function setupClientBuild() {
-    if (creatingClient.current) return
-    if (!hasTauri()) { showToast('Open the desktop launcher to set up Purrlix Client.', 'error'); return }
-    creatingClient.current = true
-    setClientBusy(true)
-    try {
-      await setupPurrlixClient()
-      setScreen('play')
-      showToast('Purrlix Client selected. Click Play to set up the HUD and local capes automatically.', 'ok')
-    } catch {
-      showToast('Could not set up the Purrlix Client build. Try again or use a Fabric ' + PURRLIX_HUD_VERSION + ' build.', 'error')
-    } finally {
-      setClientBusy(false)
-      creatingClient.current = false
-    }
-  }
 
   function openContent(which: Manage) {
     if (!active) {
@@ -316,7 +296,7 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
   }
 
   return (
-    <section id="s-builds" className="screen on purrlix-library" aria-label="Change mode">
+    <section id="s-builds" className={'screen on purrlix-library' + (startOnMods ? ' zero-mods' : '')} aria-label="Change mode">
       <header className="pl-toolbar">
         <button type="button" className="btn md secondary pl-back" onClick={() => setScreen('play')}><Icon id="i-chev-l" /> Lobby</button>
         <nav className="pl-tabs" aria-label="Change mode sections">
@@ -356,8 +336,8 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
             )}
             <div className="pl-shortcuts" aria-label="Manage build content">
               <span>{active ? 'Manage ' + active.name : 'Build tools'}</span>
-              <button type="button" className="btn sm primary" disabled={clientBusy} onClick={() => void setupClientBuild()}>
-                <Icon id="i-blocks" /> {clientBusy ? 'Setting up…' : 'Set up Purrlix Client'}
+              <button type="button" className="btn sm primary" onClick={() => setScreen('hud')}>
+                <Icon id="i-blocks" /> Client setup
               </button>
               {shortcuts.map((x) => (
                 <button type="button" key={x.id} className="btn sm secondary" title={!active ? 'Create a build to manage ' + x.name.toLowerCase() : undefined} onClick={() => openContent(x.id)}><Icon id={x.icon} /> {x.name}</button>
@@ -366,7 +346,7 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
           </>
         ) : (
           <>
-            <div className="pl-section-head"><h1>Catalog</h1><span>Powered by Modrinth</span></div>
+            <div className="pl-section-head"><h1>{startOnMods ? 'Mods' : 'Catalog'}</h1><span>Powered by Modrinth</span></div>
             <nav className="pl-filters" aria-label="Catalog categories">
               {kinds.map((x) => <button type="button" key={x.id} className={'btn sm ' + (kind === x.id ? 'primary' : 'secondary')} aria-pressed={kind === x.id} onClick={() => void runSearch(query, x.id)}><Icon id={x.icon} /> {x.name}</button>)}
               <button type="button" className="btn sm secondary" title="Manage worlds on this device" onClick={() => openContent('worlds')}><Icon id="i-map" /> Worlds</button>

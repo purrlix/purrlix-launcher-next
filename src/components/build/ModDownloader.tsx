@@ -497,7 +497,7 @@ export function ModDownloader({
             {((localOnly ? ['modrinth', 'curseforge'] : ['millida', 'modrinth', 'curseforge']) as Source[]).map((s) => (
               <button key={s} type="button" className={'mdl-src-btn' + (source === s ? ' on' : '')} onClick={() => (setSource(s), setCur(null))}>
                 {s === 'millida' ? (
-                  <img src="/purrlix-brand.png" alt="" />
+                  <img src="/zero/mark.png" alt="" />
                 ) : s === 'modrinth' ? (
                   <img src="https://modrinth.com/favicon.ico" alt="" />
                 ) : (

@@ -24,9 +24,9 @@ export function BootUpdate() {
   return (
     <div className="boot-upd">
       <div className="boot-upd-card">
-        <img src="/purrlix-brand.png" alt="" width={44} height={44} />
+        <img src="/zero/mark.png" alt="" width={44} height={44} />
         <div className="boot-upd-title">{TITLES[phase]}</div>
-        <div className="boot-upd-sub">{version ? t('Версия {version}', { version }) : 'Purrlix Launcher'}</div>
+        <div className="boot-upd-sub">{version ? t('Версия {version}', { version }) : 'Zero Client'}</div>
         <div className="boot-upd-bar">
           <span
             className={'boot-upd-fill' + (phase === 'installing' || !pct ? ' pulse' : '')}

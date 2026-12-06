@@ -3,6 +3,7 @@ import { bisectTakesCrash } from './state/bisect'
 import { SvgSprite } from './components/SvgSprite'
 import { PurrlixHeaderAccount } from './components/PurrlixHeaderAccount'
 import { Titlebar } from './components/Titlebar'
+import './styles/pixel/zero-shell.css'
 import { HubTopTabs, Sidebar } from './components/Sidebar'
 import { useLayout } from './state/layout'
 import type { ScreenId } from './state/ui'
@@ -1123,7 +1124,7 @@ export function App() {
               if (c) c.scrollTop = 0
             }
             if (!CLOUD_SERVICES) return (
-              <header className="topbar" aria-label="Purrlix navigation" style={{ display: 'flex', gap: 12, alignItems: 'center', paddingInline: 12 }}>
+              <header className="topbar zero-navigation" aria-label="Zero Client navigation" style={{ display: 'flex', gap: 12, alignItems: 'center', paddingInline: 12 }}>
                 <button className={'btn sm ' + (screen === 'play' ? 'primary' : 'secondary')} aria-current={screen === 'play' ? 'page' : undefined} type="button" onClick={() => onNav('play')}>Home</button>
                 <button className={'btn sm ' + (screen === 'builds' ? 'primary' : 'secondary')} aria-current={screen === 'builds' ? 'page' : undefined} type="button" onClick={() => onNav('builds')}>My builds</button>
                 <button className={'btn sm ' + (screen === 'mods' ? 'primary' : 'secondary')} aria-current={screen === 'mods' ? 'page' : undefined} type="button" onClick={() => onNav('mods')}>Mods</button>

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Purrlix Launcher",
+  "productName": "Zero Client",
   "version": "1.0.0",
   "identifier": "net.purrlix.launcher",
   "build": {
@@ -14,14 +14,14 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "Purrlix Launcher",
+        "title": "Zero Client",
         "width": 1200,
         "height": 760,
         "minWidth": 980,
         "minHeight": 640,
         "decorations": false,
         "transparent": false,
-        "backgroundColor": "#18132A",
+        "backgroundColor": "#071726",
         "center": true,
         "acceptFirstMouse": true
       }
@@ -179,11 +179,11 @@
       "rpm",
       "appimage"
     ],
-    "publisher": "Purrlix Launcher",
-    "homepage": "https://github.com/purrlix/launcher",
+    "publisher": "Zero Client",
+    "homepage": "https://github.com/purrlix/purrlix-launcher-next",
     "copyright": "Derived from Purrlix Launcher (GPL-3.0-only). See NOTICE.",
     "category": "Game",
-    "shortDescription": "Purrlix Launcher for Minecraft Java",
+    "shortDescription": "Zero Client for Minecraft Java",
     "longDescription": "Independent launcher for Minecraft Java, based on the GPL-licensed Purrlix Launcher code.",
     "icon": [
       "icons/icon.icns",

@@ -89,22 +89,9 @@ function ModeReel() {
   return <img key={i} className="lobby-mode-reel" src={REEL[i]} alt="" />
 }
 
-let greetingDeadline = 0
-
 export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boolean }) {
   const t = useT()
   const profiles = useProfiles((s) => s.profiles)
-  const [greetingVisible, setGreetingVisible] = useState(() => !greetingDeadline || performance.now() < greetingDeadline)
-  useEffect(() => {
-    if (!localOnly || !on) return
-    if (!greetingDeadline) greetingDeadline = performance.now() + 10_000
-    const rest = greetingDeadline - performance.now()
-    setGreetingVisible(rest > 0)
-    if (rest > 0) {
-      const timer = window.setTimeout(() => setGreetingVisible(false), rest)
-      return () => window.clearTimeout(timer)
-    }
-  }, [localOnly, on])
   const playerName = useAccounts((s) => (s.list.find((a) => a.id === s.active) || s.list[0])?.nick)
   const picked = useLobby((s) => s.picked)
   const lobbyServers = useLobby((s) => s.servers)
@@ -228,7 +215,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
         <AnarchyArt />
       ) : mode.banner || mode.logo ? <img src={(mode.banner || mode.logo) as string} alt="" /> : null
     ) : (
-      <ModeReel />
+      localOnly ? <img src="/zero/aurora-outpost.webp" className="lobby-mode-reel" alt="" /> : <ModeReel />
     )
   const modeTitle =
     mode?.kind === 'build' ? mode.name : mode?.kind === 'version' ? 'Minecraft ' + mode.version : mode?.kind === 'premium' ? mode.title : mode?.kind === 'server' ? mode.name : t('Ещё не выбрано')
@@ -278,8 +265,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
         onMouseMove={hero.onMouseMove}
         onMouseLeave={hero.onMouseLeave}
       >
-        <PixelField on={on} />
-        <LobbyAmbience on={on} />
+        {!localOnly && <><PixelField on={on} /><LobbyAmbience on={on} /></>}
 
       </div>
       <LobbyFigure purrlix={localOnly} />
@@ -300,11 +286,11 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
           {!localOnly && <HubTile kind="server" />}
           {!localOnly && <ServersTile on={!!on} />}
           {localOnly && <>
-            {greetingVisible && <div className="purrlix-home-greeting">
-              <p>YOUR LOBBY</p>
-              <h1>Welcome back{playerName ? ', ' + playerName : ''}!</h1>
-              <span>Your builds, mods and worlds in one place.</span>
-            </div>}
+            <div className="purrlix-home-greeting">
+              <p><i /> AURORA OUTPOST</p>
+              <h1>{playerName ? `Welcome, ${playerName}` : 'Welcome back'}</h1>
+              <span>Choose a build, make it yours, and jump in.</span>
+            </div>
             <div className="purrlix-home-shortcuts" role="group" aria-label="Lobby shortcuts">
               <span className="purrlix-home-shortcuts-title">Explore</span>
               <button type="button" className="btn secondary purrlix-home-action" onClick={() => setScreen('mods')}>
@@ -326,7 +312,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
       {/* Кнопки пати стоят над «Играть» всегда: «Найти пати» на том же месте становится «Отменой». */}
       {localOnly && <aside className="purrlix-home-feature" aria-label="Featured cosmetics">
         <small><Icon id="i-star" /> NEW IN YOUR WARDROBE</small>
-        <h2>Celestial collection</h2>
+        <h2>Outpost wardrobe</h2>
         <p className="purrlix-feature-intro">Try on a new look for your lobby character.</p>
         <div className="purrlix-feature-items">
           {LOCAL_WARDROBE.filter((item) => HOME_FEATURED_COSMETICS.some((id) => id === item.id)).map((item) =>
@@ -339,6 +325,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
         <button type="button" className="btn sm primary" onClick={() => setScreen('skins')}>Open wardrobe <Icon id="i-chev-r" /></button>
         <p>Launcher preview only</p>
       </aside>}
+      {localOnly && <div className="zero-terrain-caption" aria-hidden="true"><span>01</span> AURORA OUTPOST <i /> NORTH SECTOR</div>}
       <div className="lobby-who">
         {!localOnly && <LobbyChips on={on} />}
       </div>
@@ -374,7 +361,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
               <span className="lobby-mode-art">
                 {mode && !partyOther ? modeArt : null}
                 <span className={'lobby-mode-reelbox' + (mode && !partyOther ? ' under' : '')}>
-                  <ModeReel />
+                  {localOnly ? <img src="/zero/aurora-outpost.webp" className="lobby-mode-reel" alt="" /> : <ModeReel />}
                 </span>
                 {modeTag && !partyOther ? <span className="mode-tile-tag">{modeTag}</span> : null}
               </span>

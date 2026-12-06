@@ -32,7 +32,7 @@ function Welcome({ nick }: { nick: string }) {
   return (
     <>
       <div className="onb-hero">
-        <img src="/purrlix-brand.png" alt="" />
+        <img src="/zero/mark.png" alt="" />
         <div>
           <h3>{nick ? t('Привет, {nick}!', { nick }) : t('Привет!')}</h3>
         </div>

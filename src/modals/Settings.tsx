@@ -1248,9 +1248,9 @@ export function Settings({ on, localOnly = false }: { on: boolean; localOnly?: b
     <>
       <Block keys="версия обновление обновить проверить">
         <div className="s2-hero">
-          <img src="/purrlix-brand.png" alt="" width={48} height={48} />
+          <img src="/zero/mark.png" alt="" width={48} height={48} />
           <span className="s2-hero-txt">
-            <b>Purrlix Launcher</b>
+            <b>Zero Client</b>
             <small>
               {upd
                 ? updStaged

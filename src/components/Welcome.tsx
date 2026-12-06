@@ -150,7 +150,7 @@ export function Welcome({ localOnly = false }: { localOnly?: boolean }) {
       ) : null}
       <div className="welcome-body" aria-live="polite">
         {first && phase === 'in' ? <Burst n={30} spread={320} seed={9} /> : null}
-        <img className="welcome-logo" src="/purrlix-brand.png" alt="" />
+        <img className="welcome-logo" src="/zero/mark.png" alt="" />
         <span className="welcome-hi">{localOnly ? (first ? 'Welcome,' : 'Welcome back,') : first ? t('Добро пожаловать') : t('С возвращением,')}</span>
         <b className="welcome-nick">{!localOnly && first ? 'to Purrlix' : nick || (localOnly ? 'Player' : t('игрок'))}</b>
         {gift ? (

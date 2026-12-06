@@ -36,9 +36,9 @@ function GameAccountStep() {
     <div className="login-form lg2-card">
       <LangPicker className="lg2-lang" />
       <div className="login-logo">
-        <img src="/purrlix-brand.png" alt="" width={56} height={56} />
+        <img src="/zero/mark.png" alt="" width={56} height={56} />
       </div>
-      <h1>Purrlix Launcher</h1>
+      <h1>Zero Client</h1>
       <p className="sub">Choose a Local or Microsoft account.</p>
       {kind ? (
         <KindPanel kind={kind} onBack={() => setKind(null)} onDone={() => undefined} onSafety={() => openExt(SAFETY_URL)} />
@@ -139,7 +139,7 @@ export function Login({ on }: { on: boolean }) {
         <div className="login-form lg2-card">
           <LangPicker className="lg2-lang" />
           <div className="login-logo">
-            <img src="/purrlix-brand.png" alt="" width={56} height={56} />
+            <img src="/zero/mark.png" alt="" width={56} height={56} />
           </div>
           <h1>{t('Вход в Millida')}</h1>
           {/* Одна строка вместо абзаца: остальное показывает сам поток входа —
