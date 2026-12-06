@@ -1030,8 +1030,7 @@ body:has(#s-play.on) #toast { bottom: auto; top: 72px; }
 #s-play .purrlix-home-greeting span { color:#c6e9e6; font-size:13px; }
 #s-play .purrlix-home-shortcuts { width:min(275px,30vw); gap:8px; }
 #s-play .purrlix-home-shortcuts-title { color:#bce5e8; font-size:11px; }
-#s-play .btn.purrlix-home-action { color:#ecfffc; border:1px solid #72cbbb55; border-radius:11px; background:#0d2438e3; min-height:59px; grid-template-columns:40px minmax(0,1fr) 16px; box-shadow:inset 0 1px #c4fff61c,0 4px 0 #061825a8; }
-#s-play .btn.purrlix-home-action:hover { background:#163a4eee; border-color:#88e9cf; }
+#s-play .btn.purrlix-home-action { min-height:59px; grid-template-columns:40px minmax(0,1fr) 16px; }
 #s-play .purrlix-home-action b { font-size:16px; }
 #s-play .purrlix-home-action small { font-size:11px; color:#c3dfe2; }
 #s-play .purrlix-action-icon { width:40px; height:40px; background:#142f46; box-shadow:none; }
@@ -1039,8 +1038,6 @@ body:has(#s-play.on) #toast { bottom: auto; top: 72px; }
 #s-play .purrlix-home-feature { width:min(260px,25vw); border-color:#72cbbb66; border-radius:13px; background:linear-gradient(145deg,#122d42ef,#0a2234eb); box-shadow:inset 0 1px #b8f6e020,0 14px 26px #07192166; }
 #s-play .purrlix-home-feature small, #s-play .purrlix-home-feature p { color:#b7dbdd; }
 #s-play .purrlix-home-feature h2 { color:#f0fffc; font-size:clamp(16px,2vw,22px); }
-#s-play .btn.purrlix-feature-tile { border-color:#78d1c054; background:#214255; box-shadow:none; border-radius:7px; }
-#s-play .btn.purrlix-feature-tile:hover { background:#2d5468; border-color:#88e9cf; }
 #s-play.purrlix-local-lobby .lobby-mode-card { background:#0b2538ed; border-color:#74c8bd70; }
 #s-play.purrlix-local-lobby .lobby-mode:hover .lobby-mode-card { background:#183d50; }
 #s-play.purrlix-local-lobby #playBtn.primary, #s-play .purrlix-home-feature .btn.primary { background:#7bf0cb; color:#0a2430; border-color:#b0ffe5; box-shadow:inset 0 2px #d9ffed88,0 4px #123c40; }
@@ -1069,12 +1066,11 @@ body:has(#s-play.on) #toast { bottom: auto; top: 72px; }
 #s-play.purrlix-local-lobby .lobby-row .lobby-mode,
 #s-play.purrlix-local-lobby .lobby-row .play-col { width:100%; min-width:0; }
 #s-play.purrlix-local-lobby .lobby-row .lobby-mode-card {
-  width:100%; min-height:64px; border-radius:8px; clip-path:none; padding:6px;
+  width:100%; min-height:64px; padding:6px;
   grid-template-columns:47px minmax(0,1fr); gap:8px;
-  box-shadow:none; --px-ft:transparent; --px-fb:transparent;
 }
 #s-play.purrlix-local-lobby .lobby-row .lobby-mode-art {
-  width:47px;height:46px;clip-path:none;border-radius:6px;
+  width:47px;height:46px;
 }
 #s-play.purrlix-local-lobby .lobby-mode-art .build-icon { scale:.48; }
 #s-play.purrlix-local-lobby .lobby-row .lobby-mode-body b { font-size:15px; }
@@ -1083,14 +1079,11 @@ body:has(#s-play.on) #toast { bottom: auto; top: 72px; }
 #s-play.purrlix-local-lobby .lobby-row .lobby-mode-change { font-size:10px; }
 #s-play.purrlix-local-lobby .lobby-row #playBtn {
   width:100%; min-width:0; height:42px; min-height:42px; flex:none; font-size:17px;
-  justify-content:center; border-radius:8px; clip-path:none;
-  --px-ol:transparent; --px-ft:transparent; --px-fb:transparent;
+  justify-content:center;
 }
 #s-play.purrlix-local-lobby .lobby-row #playBtn svg { width:16px; height:16px; }
 #s-play.purrlix-local-lobby .lobby-row #playBtn #playLbl { align-items:center; }
 #s-play.purrlix-local-lobby .lobby-row #playBtn .play-hours { display:none; }
-#s-play .btn.purrlix-home-action, #s-play .btn.purrlix-feature-tile,
-#s-play .purrlix-home-feature .btn.primary { clip-path:none; --px-ft:transparent; --px-fb:transparent; }
 @media(max-height:750px){
   #s-play.purrlix-local-lobby .lobby-side{bottom:10px}
 }

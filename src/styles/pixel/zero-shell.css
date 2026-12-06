@@ -1,8 +1,2 @@
 /* Kept separate from local profile identifiers and stored user preferences. */
 .app .topbar.zero-navigation { background:#091a28; border-color:#375a67; }
-.app .topbar.zero-navigation > .btn { background:#142b3b; color:#cee9ea; border:1px solid #355869; box-shadow:none; border-radius:7px; min-height:32px; }
-.app .topbar.zero-navigation > .btn:hover { border-color:#73bcae; color:#f3fffa; }
-.app .topbar.zero-navigation > .btn[aria-current=page] { background:#75e4c6; color:#082b36; border-color:#9af3d8; font-weight:850; }
-.app .topbar.zero-navigation > .btn {
-  clip-path:none; --px-ol:transparent; --px-ft:transparent; --px-fb:transparent;
-}

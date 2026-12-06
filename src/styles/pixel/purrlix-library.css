@@ -110,6 +110,3 @@
 .zero-mods .pl-project-kicker,.zero-mods .pl-section-head > span { color:#a0decf; }
 .zero-mods .pl-project-body p { color:#d1e4e3; }
 .zero-mods .pl-project-art { border-radius:8px 8px 0 0; }
-.zero-mods .btn { clip-path:none; border-radius:7px; --px-ft:transparent; --px-fb:transparent; }
-.zero-mods .btn.primary { background:#72e5c5; border:1px solid #87efda; color:#082b36; box-shadow:none; }
-.zero-mods .btn.primary:hover { background:#a1ffe3; }
