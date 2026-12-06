@@ -1,4 +1,4 @@
-import { BoxGeometry, ExtrudeGeometry, Group, Material, Mesh, MeshLambertMaterial, MeshStandardMaterial, Shape } from 'three'
+import { BoxGeometry, ExtrudeGeometry, Group, Material, Mesh, MeshLambertMaterial, MeshStandardMaterial, Shape, Texture } from 'three'
 import type { CosmeticAnchorName, SkinViewEngine } from '../vendor/mine3d'
 import { listTextures } from '../ipc/commands'
 import { PURRLIX_CAPE_URL, localCapeFile, PURRLIX_FOX_ID, PURRLIX_COMET_ID, PURRLIX_MOTH_ID, PURRLIX_PINIONS_ID, PURRLIX_LANTERN_ID, PURRLIX_EMBER_ID, PURRLIX_PRISM_ID, ZERO_ANGEL_ID, ZERO_ROBO_ID, type LocalLook, type WardrobeSlot } from './purrlixWardrobe'
@@ -219,12 +219,24 @@ export function importedWingUrl(id: string | undefined) {
 
 function disposeWing(group: Group, disposeGeometry: boolean) {
   const materials = new Set<Material>()
+  const textures = new Set<Texture>()
   group.traverse((child) => {
     if (!(child instanceof Mesh)) return
     if (disposeGeometry) child.geometry.dispose()
-    for (const m of Array.isArray(child.material) ? child.material : [child.material]) materials.add(m)
+    for (const m of Array.isArray(child.material) ? child.material : [child.material]) {
+      materials.add(m)
+      if (m instanceof MeshStandardMaterial) {
+        for (const texture of [m.map, m.emissiveMap, m.normalMap, m.roughnessMap, m.metalnessMap]) {
+          if (texture) textures.add(texture)
+        }
+      }
+    }
   })
   for (const material of materials) material.dispose()
+  for (const texture of textures) {
+    texture.dispose()
+    if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) texture.image.close()
+  }
 }
 
 // The scene owns attached geometry; a late, uncancelled load owns its own cleanup.
@@ -248,7 +260,8 @@ export function mountLocalCosmetics(
         if (!(mat instanceof MeshStandardMaterial)) continue
         mat.metalness = .12
         mat.emissive.copy(mat.color)
-        mat.emissiveIntensity = .27
+        mat.emissiveMap = mat.map
+        mat.emissiveIntensity = .12
       }
     })
     const root = new Group()
