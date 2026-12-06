@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { LOCAL_WARDROBE, PURRLIX_CAPE_ID, capeIdOf, localCapeFile, parseLocalLook, takeWardrobeSlot, readLocalLook, toggleLocalItem, writeLocalLook, type LocalItem, type LocalLook } from '../../lib/purrlixWardrobe'
+import { LOCAL_WARDROBE, PURRLIX_CAPE_ID, capeIdOf, localCapeFile, parseLocalLook, takeWardrobeSelection, readLocalLook, toggleLocalItem, writeLocalLook, type LocalItem, type LocalLook } from '../../lib/purrlixWardrobe'
 import { localLobbyModel, saveLobbySkin, selectedLocalLobbyLook, selectLobbyModel } from '../../lib/lobbySkin'
 import { toPngBase64 } from '../../lib/localLook'
 import { detectSlimFromUrl } from '../../lib/skinArms'
@@ -69,11 +69,13 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
 
   useEffect(() => {
     if (!on) return
-    const slot = takeWardrobeSlot()
-    if (!slot) return
+    const selection = takeWardrobeSelection()
+    if (!selection) return
+    const { slot, itemId } = selection
+    const item = LOCAL_WARDROBE.find((entry) => entry.id === itemId && entry.slot === slot)
     setTab(slot)
-    setPreview(null)
-    setStatus('')
+    setPreview(item ?? null)
+    setStatus(item ? 'Previewing ' + item.name + '.' : '')
     setFace(slot === 'cape' || slot === 'back' ? 'back' : 'front')
   }, [on])
 
@@ -256,9 +258,9 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
         </aside>
         <main className="pw-panel">
           <div className="pw-header">
-            <p className="pw-kicker">PURRLIX LOCKER</p>
+            <p className="pw-kicker">ZERO LOCKER</p>
             <h2>Wardrobe</h2>
-            <p>Equip items here for the launcher lobby. Your Splash Fix client has its own Cosmetics menu in Minecraft (Right Shift).</p>
+            <p>Equip items here for the launcher lobby. Angel Wings and Robo Wings do not change your Minecraft mod.</p>
           </div>
           <SectionBar sections={tabs} active={tab} onPick={chooseTab} />
           <div role="tabpanel" aria-label={tabs.find((x) => x.key === tab)?.name} className="pw-content">

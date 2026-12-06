@@ -18,6 +18,7 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face }: {
   const [ready, setReady] = useState<Mine3dModule | null>(null)
   const [visible, setVisible] = useState(false)
   const [lost, setLost] = useState(false)
+  const [wing, setWing] = useState<'loading' | 'ready' | 'failed' | 'none'>('none')
 
   useEffect(() => {
     let alive = true
@@ -93,7 +94,7 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face }: {
   useEffect(() => {
     const view = engine.current
     if (!ready || lost || !view) return
-    return mountLocalCosmetics(view, worn)
+    return mountLocalCosmetics(view, worn, setWing)
   }, [lost, ready, worn.head, worn.body, worn.back, worn.pet, worn.cape])
 
   useEffect(() => {
@@ -127,12 +128,13 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face }: {
   }
 
   return (
-    <div ref={stage} className="pw-stage-image" data-view={visible && !lost ? '3d' : '2d'} data-facing={face} data-emote-playing={playing}>
+    <div ref={stage} className="pw-stage-image" data-view={visible && !lost ? '3d' : '2d'} data-facing={face} data-emote-playing={playing} data-imported-wing={wing}>
       <canvas className="pw-canvas" ref={canvas} aria-label="Rotate character preview by dragging"
         hidden={!visible || lost}
         onPointerDown={begin} onPointerMove={turn}
         onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}
         onLostPointerCapture={() => { drag.current = null }} />
+      {wing === 'failed' && visible && !lost && <span className="pw-wing-notice" role="status">Wing model did not load.</span>}
       {(!visible || lost) && <div className={'pw-flat' + (playing ? ' pw-flat-emote' : '')}>
         <FlatFigure url={skin} slim={slim} />
         <PurrlixFlatCosmetics worn={worn} />

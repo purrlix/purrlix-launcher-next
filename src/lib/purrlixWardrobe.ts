@@ -10,15 +10,23 @@ export const PURRLIX_PINIONS_ID = 'purrlix-jade-pinions'
 export const PURRLIX_LANTERN_ID = 'purrlix-lantern-pin'
 export const PURRLIX_FOX_ID = 'purrlix-sunfox'
 export const PURRLIX_COMET_ID = 'purrlix-comet-pack'
-export const HOME_FEATURED_COSMETICS = [PURRLIX_CROWN_ID, PURRLIX_PINIONS_ID, PURRLIX_FOX_ID, PURRLIX_COMET_ID] as const
+export const ZERO_ANGEL_ID = 'zero-angel-wings'
+export const ZERO_ROBO_ID = 'zero-robo-wings'
+export const HOME_FEATURED_COSMETICS = [PURRLIX_CROWN_ID, ZERO_ANGEL_ID, ZERO_ROBO_ID, PURRLIX_FOX_ID] as const
 
-// A one-time selection, carried only when navigating from Home to the local wardrobe.
-let pendingWardrobeSlot: WardrobeSlot | undefined
-export function requestWardrobeSlot(slot: WardrobeSlot) { pendingWardrobeSlot = slot }
+// A one-time, non-equipping preview request from a featured Home tile.
+type WardrobeSelection = { slot: WardrobeSlot; itemId?: string }
+let pendingWardrobeSelection: WardrobeSelection | undefined
+export function requestWardrobeSlot(slot: WardrobeSlot, itemId?: string) {
+  pendingWardrobeSelection = { slot, itemId }
+}
+export function takeWardrobeSelection(): WardrobeSelection | undefined {
+  const selection = pendingWardrobeSelection
+  pendingWardrobeSelection = undefined
+  return selection
+}
 export function takeWardrobeSlot(): WardrobeSlot | undefined {
-  const slot = pendingWardrobeSlot
-  pendingWardrobeSlot = undefined
-  return slot
+  return takeWardrobeSelection()?.slot
 }
 
 export type WardrobeSlot = 'cape' | 'head' | 'body' | 'back' | 'pet' | 'emote'
@@ -31,6 +39,8 @@ export interface LocalItem {
 }
 
 export const LOCAL_WARDROBE: readonly LocalItem[] = [
+  { id: ZERO_ANGEL_ID, slot: 'back', name: 'Angel Wings', description: 'Sculpted ivory feathers with a gentle flap.', tint: '#dbe8f5' },
+  { id: ZERO_ROBO_ID, slot: 'back', name: 'Robo Wings', description: 'Angular, layered metal fins with teal panels.', tint: '#5bdacb' },
   { id: PURRLIX_CAPE_ID, slot: 'cape', name: 'Rose Pixel Cape', description: 'A pink pixel-art cape.', tint: '#f88fda' },
   { id: PURRLIX_CROWN_ID, slot: 'head', name: 'Amethyst Crown', description: 'A silver circlet with floating, slowly orbiting amethyst gems.', tint: '#c58bff' },
   { id: 'purrlix-badge', slot: 'body', name: 'Star Badge', description: 'A bright pixel badge for your chest.', tint: '#ffd37b' },

@@ -1049,67 +1049,44 @@ body:has(#s-play.on) #toast { bottom: auto; top: 72px; }
 @media(max-height:680px){#s-play .purrlix-home-greeting h1{font-size:24px} #s-play .purrlix-home-shortcuts {gap:6px} #s-play .btn.purrlix-home-action{min-height:50px}}
 @media(max-width:720px){#s-play .purrlix-home-greeting span,.zero-terrain-caption{display:none}}
 
-/* Zero launch dashboard: one action area, with the scene and avatar left unobstructed. */
+/* Keep launch controls in the corner instead of covering the scenery. */
 #s-play.purrlix-local-lobby .hero-live::after {
-  background: linear-gradient(90deg, #061320f5, #061320e6 24%, #0613208c 45%, transparent 69%),
-    linear-gradient(0deg, #06132095, transparent 33%);
+  background:linear-gradient(90deg,#061320a6,transparent 43%,transparent 63%,#07142182),
+    linear-gradient(0deg,#0717268a,transparent 42%);
 }
-#s-play.purrlix-local-lobby .lobby-char,
-#s-play.purrlix-local-lobby .lobby-flat-stand,
-#s-play.purrlix-local-lobby .purrlix-lobby-look-controls { margin-left: 13%; }
-#s-play.purrlix-local-lobby .lobby-flat-stand { margin-right: -13%; }
 #s-play.purrlix-local-lobby .lobby-side {
-  left: clamp(24px, 5vw, 92px) !important; right: auto !important;
-  top: 50%; bottom: auto; transform: translateY(-50%);
-  width: min(404px, 45%) !important; max-height: calc(100% - 32px);
-  gap: 8px; z-index: 6; overflow: auto; padding: 4px 5px 8px;
+  left:auto !important; right:24px !important; bottom:19px;
+  transform:none; width:min(255px,28vw) !important; gap:5px; z-index:6;
 }
-#s-play.purrlix-local-lobby .lobby-side-top { display: none; }
-#s-play.purrlix-local-lobby .purrlix-home-greeting { max-width: none; margin: 0 0 13px; }
-#s-play.purrlix-local-lobby .purrlix-home-greeting p { margin: 0 0 10px; }
-#s-play.purrlix-local-lobby .purrlix-home-greeting h1 {
-  font-size: clamp(30px, 4.3vw, 63px); line-height: 1.02; letter-spacing: -.055em;
-}
-#s-play.purrlix-local-lobby .purrlix-home-greeting span { color: #bfd7df; font-size: clamp(13px, 1.4vw, 16px); }
+#s-play.purrlix-local-lobby .lobby-side-top { display:none }
 #s-play.purrlix-local-lobby .lobby-row {
-  display: grid; gap: 10px; border: 1px solid #79cbbb58; border-radius: 0;
-  background: #091923f5; clip-path: none; padding: 10px; box-shadow: 0 4px 0 #02111b9c;
+  display:grid; gap:6px; border:1px solid #7ac7bd4f; border-radius:13px;
+  clip-path:none; padding:8px; background:#0a1d2ce8; box-shadow:0 7px 25px #030c14a8;
 }
 #s-play.purrlix-local-lobby .lobby-row .lobby-mode,
-#s-play.purrlix-local-lobby .lobby-row .play-col { width: 100%; min-width: 0; }
-#s-play.purrlix-local-lobby .lobby-mode { text-align: left; }
+#s-play.purrlix-local-lobby .lobby-row .play-col { width:100%; min-width:0; }
 #s-play.purrlix-local-lobby .lobby-row .lobby-mode-card {
-  width: 100%; min-height: 68px; padding: 8px;
-  grid-template-columns: 52px minmax(0, 1fr); gap: 11px; animation: none;
+  width:100%; min-height:64px; padding:6px;
+  grid-template-columns:47px minmax(0,1fr); gap:8px;
 }
-#s-play.purrlix-local-lobby .lobby-row .lobby-mode-art { width: 52px; height: 50px; }
-#s-play.purrlix-local-lobby .lobby-mode-art .build-icon { scale: .53; }
-#s-play.purrlix-local-lobby .lobby-row .lobby-mode-body b { font-size: clamp(15px, 1.8vw, 21px); }
-#s-play.purrlix-local-lobby .lobby-row .lobby-mode-body { gap: 4px; }
-#s-play.purrlix-local-lobby .lobby-row .lobby-mode-lab { font-size: 10px; }
-#s-play.purrlix-local-lobby .lobby-row .lobby-mode-change { font-size: 11px; color: #b7f7e1; }
+#s-play.purrlix-local-lobby .lobby-row .lobby-mode-art {
+  width:47px;height:46px;
+}
+#s-play.purrlix-local-lobby .lobby-mode-art .build-icon { scale:.48; }
+#s-play.purrlix-local-lobby .lobby-row .lobby-mode-body b { font-size:15px; }
+#s-play.purrlix-local-lobby .lobby-row .lobby-mode-body { gap:3px; }
+#s-play.purrlix-local-lobby .lobby-row .lobby-mode-lab { font-size:8px; }
+#s-play.purrlix-local-lobby .lobby-row .lobby-mode-change { font-size:10px; }
 #s-play.purrlix-local-lobby .lobby-row #playBtn {
-  width: 100%; min-width: 0; height: 58px; min-height: 58px; flex: none; font-size: 24px;
-  justify-content: center;
+  width:100%; min-width:0; height:42px; min-height:42px; flex:none; font-size:17px;
+  justify-content:center;
 }
-#s-play.purrlix-local-lobby .lobby-row #playBtn.stop { font-size: 18px; }
-#s-play.purrlix-local-lobby .lobby-row #playBtn.loading { font-size: 16px; }
-#s-play.purrlix-local-lobby .lobby-row #playBtn svg { width: 19px; height: 19px; }
-#s-play.purrlix-local-lobby .lobby-row #playBtn #playLbl { align-items: center; }
-#s-play.purrlix-local-lobby .lobby-row #playBtn .play-hours { display: none; }
-#s-play.purrlix-local-lobby .lobby-row :is(.lobby-mode, #playBtn):focus-visible {
-  outline: 2px solid #f4fff9; outline-offset: 2px;
+#s-play.purrlix-local-lobby .lobby-row #playBtn svg { width:16px; height:16px; }
+#s-play.purrlix-local-lobby .lobby-row #playBtn #playLbl { align-items:center; }
+#s-play.purrlix-local-lobby .lobby-row #playBtn .play-hours { display:none; }
+@media(max-height:750px){
+  #s-play.purrlix-local-lobby .lobby-side{bottom:10px}
 }
-#s-play.purrlix-local-lobby .zero-terrain-caption { left: auto; right: clamp(18px, 3vw, 50px); bottom: 20px; }
-@media (max-height: 590px) {
-  #s-play.purrlix-local-lobby .purrlix-home-greeting h1 { font-size: clamp(26px, 3.6vw, 43px); }
-  #s-play.purrlix-local-lobby .purrlix-home-greeting { margin-bottom: 4px; }
-  #s-play.purrlix-local-lobby .lobby-row #playBtn { height: 48px; min-height: 48px; font-size: 21px; }
-}
-@media (max-width: 650px) {
-  #s-play.purrlix-local-lobby .lobby-side { left: 14px !important; width: min(330px, 56%) !important; }
-  #s-play.purrlix-local-lobby .lobby-char,
-  #s-play.purrlix-local-lobby .lobby-flat-stand,
-  #s-play.purrlix-local-lobby .purrlix-lobby-look-controls { margin-left: 22%; }
-  #s-play.purrlix-local-lobby .lobby-flat-stand { margin-right: -22%; }
+@media(max-height:640px){
+  #s-play.purrlix-local-lobby .purrlix-home-feature .purrlix-feature-intro{display:none}
 }

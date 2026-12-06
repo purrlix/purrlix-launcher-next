@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { purrlixCrashSteps } from './purrlixCrashGuide'
 import {
-  requestWardrobeSlot, takeWardrobeSlot,
+  requestWardrobeSlot, takeWardrobeSlot, takeWardrobeSelection, ZERO_ANGEL_ID, ZERO_ROBO_ID,
   LOCAL_WARDROBE, PURRLIX_CAPE_ID, PURRLIX_CROWN_ID, PURRLIX_BACKPACK_ID, PURRLIX_EMBER_ID, PURRLIX_PRISM_ID,
   launchBackpackPreference, launchCapePreference, launchCrownPreference, parseLocalLook, readLocalLook, toggleLocalItem, writeLocalLook,
 } from './purrlixWardrobe'
@@ -75,4 +75,16 @@ test('featured tiles carry the selected slot to the wardrobe only once', () => {
   expect(takeWardrobeSlot()).toBe('back')
   expect(takeWardrobeSlot()).toBeUndefined()
   expect(parseLocalLook({pet:'purrlix-sunfox', back:'purrlix-comet-pack'})).toEqual({pet:'purrlix-sunfox', back:'purrlix-comet-pack'})
+})
+
+test('Home previews the exact wing once and stores both separately from native equipment', () => {
+  for (const itemId of [ZERO_ANGEL_ID, ZERO_ROBO_ID]) {
+    requestWardrobeSlot('back', itemId)
+    expect(takeWardrobeSelection()).toEqual({ slot: 'back', itemId })
+    expect(takeWardrobeSelection()).toBeUndefined()
+    const storage = memoryStore()
+    expect(writeLocalLook('test', { back: itemId }, storage)).toBe(true)
+    expect(readLocalLook('test', storage)).toEqual({ back: itemId })
+    expect(launchBackpackPreference('test', storage)).toBeUndefined()
+  }
 })

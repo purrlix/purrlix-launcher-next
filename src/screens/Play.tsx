@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../components/Icon'
+import { WardrobeArt } from '../components/character/PurrlixWardrobeArt'
+import { PurrlixExploreIcon } from '../components/lobby/PurrlixExploreIcon'
+import { HOME_FEATURED_COSMETICS, LOCAL_WARDROBE, requestWardrobeSlot } from '../lib/purrlixWardrobe'
 import { tx, useLocale, useMarketOffers, useT } from '../i18n'
 import { BuildIcon } from '../components/playhub/BuildIcon'
 import { Installs } from '../components/Installs'
@@ -275,15 +278,53 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
       {/* Ежедневный бонус живёт в магазине (правка владельца 21:43): плитки
           бонуса нет, у «Магазина» «!», пока бонус не забран. */}
       {/* Плитки остаются и в пати (владелец 12.10.2026: «не убирай элементы, вместо баннера — виджет пати»). */}
-      {!localOnly && <div className="lobby-left">
+      <div className="lobby-left">
         <nav className="lobby-nav" aria-label={t('Разделы')}>
-          <HubTile kind="shop" />
-          {TIERS_SECTION_PUBLIC && <HubTile kind="pvp" />}
-          <HubTile kind="wardrobe" />
-          <HubTile kind="server" />
-          <ServersTile on={!!on} />
+          {!localOnly && <HubTile kind="shop" />}
+          {!localOnly && TIERS_SECTION_PUBLIC && <HubTile kind="pvp" />}
+          {!localOnly && <HubTile kind="wardrobe" />}
+          {!localOnly && <HubTile kind="server" />}
+          {!localOnly && <ServersTile on={!!on} />}
+          {localOnly && <>
+            <div className="purrlix-home-greeting">
+              <p><i /> AURORA OUTPOST</p>
+              <h1>{playerName ? `Welcome, ${playerName}` : 'Welcome back'}</h1>
+              <span>Choose a build, make it yours, and jump in.</span>
+            </div>
+            <div className="purrlix-home-shortcuts" role="group" aria-label="Lobby shortcuts">
+              <span className="purrlix-home-shortcuts-title">Explore</span>
+              <button type="button" className="btn secondary purrlix-home-action" onClick={() => setScreen('mods')}>
+                <span className="purrlix-action-icon" data-tone="mint"><PurrlixExploreIcon kind="mods" /></span>
+                <span><b>Mods</b><small>Find mods for your build</small></span><Icon id="i-chev-r" />
+              </button>
+              <button type="button" className="btn secondary purrlix-home-action" onClick={() => setScreen('myservers')}>
+                <span className="purrlix-action-icon" data-tone="rose"><PurrlixExploreIcon kind="servers" /></span>
+                <span><b>Servers</b><small>Browse or copy an IP</small></span><Icon id="i-chev-r" />
+              </button>
+              <button type="button" className="btn secondary purrlix-home-action" onClick={() => setScreen('skins')}>
+                <span className="purrlix-action-icon" data-tone="violet"><PurrlixExploreIcon kind="wardrobe" /></span>
+                <span><b>Cosmetics</b><small>Try on a new look</small></span><Icon id="i-chev-r" />
+              </button>
+            </div>
+          </>}
         </nav>
-      </div>}
+      </div>
+      {/* Кнопки пати стоят над «Играть» всегда: «Найти пати» на том же месте становится «Отменой». */}
+      {localOnly && <aside className="purrlix-home-feature" aria-label="Featured cosmetics">
+        <small><Icon id="i-star" /> NEW IN YOUR WARDROBE</small>
+        <h2>Outpost wardrobe</h2>
+        <p className="purrlix-feature-intro">Try on a new look for your lobby character.</p>
+        <div className="purrlix-feature-items">
+          {LOCAL_WARDROBE.filter((item) => HOME_FEATURED_COSMETICS.some((id) => id === item.id)).map((item) =>
+            <button key={item.id} type="button" className="btn secondary purrlix-feature-tile" aria-label={'Preview ' + item.name + ' in 3D'}
+              onClick={() => { requestWardrobeSlot(item.slot, item.id); setScreen('skins') }}>
+              <WardrobeArt slot={item.slot} color={item.tint} itemId={item.id} /><b>{item.name}</b>
+            </button>,
+          )}
+        </div>
+        <button type="button" className="btn sm primary" onClick={() => setScreen('skins')}>Open wardrobe <Icon id="i-chev-r" /></button>
+        <p>Launcher preview only</p>
+      </aside>}
       {localOnly && <div className="zero-terrain-caption" aria-hidden="true"><span>01</span> AURORA OUTPOST <i /> NORTH SECTOR</div>}
       <div className="lobby-who">
         {!localOnly && <LobbyChips on={on} />}
@@ -300,11 +341,6 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
           <span />
           <span className="lobby-tools" />
         </div>
-        {localOnly && <div className="purrlix-home-greeting">
-          <p><i aria-hidden="true" /> PLAY MINECRAFT</p>
-          <h1>{playerName ? `Welcome, ${playerName}` : 'Welcome back'}</h1>
-          <span>Pick up where you left off.</span>
-        </div>}
         <div className="lobby-row">
           {/* OneBlock в лобби убран (владелец 24.09.2026, 07:26: «пока убираем»). */}
           {/* Плашка ведёт в каталог режимов, «Играть» — только запуск. */}
@@ -330,11 +366,11 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
                 {modeTag && !partyOther ? <span className="mode-tile-tag">{modeTag}</span> : null}
               </span>
               <span className="lobby-mode-body">
-                <span className="lobby-mode-lab">{localOnly ? 'SELECTED BUILD' : partyGoes ? t('Пати идёт') : dayZero && !chosen ? t('Начни отсюда') : t('Сегодня играем')}</span>
+                <span className="lobby-mode-lab">{partyGoes ? t('Пати идёт') : dayZero && !chosen ? t('Начни отсюда') : t('Сегодня играем')}</span>
                 <b>{partyGoes || modeTitle}</b>
                 {modeMeta && !partyOther ? <span className="meta">{modeMeta}</span> : null}
                 <span className="lobby-mode-change">
-                  {localOnly ? 'Change build' : t('Сменить сборку')}
+                  {localOnly ? 'Change modpack' : t('Сменить сборку')}
                   <Icon id="i-chev-r" />
                 </span>
                 {packUpdate ? (

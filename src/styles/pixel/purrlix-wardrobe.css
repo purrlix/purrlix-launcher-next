@@ -59,3 +59,6 @@
 
 /* Wider wing silhouette in the fallback when WebGL is unavailable. */
 .pw-flat-back[data-item-id="purrlix-jade-pinions"] { width: 95%; right: -44%; }
+
+.pw-flat-back:is([data-item-id="zero-angel-wings"], [data-item-id="zero-robo-wings"]) { width: 88%; right: -38%; }
+.pw-wing-notice { position: absolute; bottom: 10px; left: 12px; padding: 5px 8px; background: #102433; color: #effffc; }

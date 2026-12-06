@@ -1,7 +1,7 @@
-import { BoxGeometry, ExtrudeGeometry, Group, Mesh, MeshLambertMaterial, Shape } from 'three'
+import { BoxGeometry, ExtrudeGeometry, Group, Material, Mesh, MeshLambertMaterial, MeshStandardMaterial, Shape } from 'three'
 import type { CosmeticAnchorName, SkinViewEngine } from '../vendor/mine3d'
 import { listTextures } from '../ipc/commands'
-import { PURRLIX_CAPE_URL, localCapeFile, PURRLIX_FOX_ID, PURRLIX_COMET_ID, PURRLIX_MOTH_ID, PURRLIX_PINIONS_ID, PURRLIX_LANTERN_ID, PURRLIX_EMBER_ID, PURRLIX_PRISM_ID, type LocalLook, type WardrobeSlot } from './purrlixWardrobe'
+import { PURRLIX_CAPE_URL, localCapeFile, PURRLIX_FOX_ID, PURRLIX_COMET_ID, PURRLIX_MOTH_ID, PURRLIX_PINIONS_ID, PURRLIX_LANTERN_ID, PURRLIX_EMBER_ID, PURRLIX_PRISM_ID, ZERO_ANGEL_ID, ZERO_ROBO_ID, type LocalLook, type WardrobeSlot } from './purrlixWardrobe'
 
 export function localCosmeticPieces(worn: LocalLook) {
   const items: Array<{ group: Group; anchor: CosmeticAnchorName; animate?: (dt: number) => void }> = []
@@ -143,7 +143,7 @@ export function localCosmeticPieces(worn: LocalLook) {
     })
     let t=0
     items[items.length - 1].animate=(dt)=>{t+=Math.min(.05,dt);jets.forEach((jet,i)=>{jet.scale.y=.86+.37*Math.sin(t*13+i)})}
-  } else if (worn.back) {
+  } else if (worn.back && !importedWingUrl(worn.back)) {
     const g = group('back', 'body')
     // Offset clears the vanilla cape layer when both previews are equipped.
     const z = worn.cape ? -5.1 : -4
@@ -212,13 +212,74 @@ export function localCosmeticPieces(worn: LocalLook) {
   return { items, materials }
 }
 
-// clearCosmetics owns mounted geometries; materials belong to this local outfit.
-export function mountLocalCosmetics(view: SkinViewEngine, worn: LocalLook): () => void {
+export function importedWingUrl(id: string | undefined) {
+  return id === ZERO_ANGEL_ID ? '/zero/wardrobe/angel-wings.glb' :
+    id === ZERO_ROBO_ID ? '/zero/wardrobe/robo-wings.glb' : undefined
+}
+
+function disposeWing(group: Group, disposeGeometry: boolean) {
+  const materials = new Set<Material>()
+  group.traverse((child) => {
+    if (!(child instanceof Mesh)) return
+    if (disposeGeometry) child.geometry.dispose()
+    for (const m of Array.isArray(child.material) ? child.material : [child.material]) materials.add(m)
+  })
+  for (const material of materials) material.dispose()
+}
+
+// The scene owns attached geometry; a late, uncancelled load owns its own cleanup.
+export function mountLocalCosmetics(
+  view: SkinViewEngine, worn: LocalLook, onWing?: (value: 'loading' | 'ready' | 'failed' | 'none') => void,
+): () => void {
   const { items, materials } = localCosmeticPieces(worn)
   const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   for (const { group, anchor, animate } of items) view.attachCosmetic(anchor, group, reduce ? undefined : animate)
+  let live = true
+  let imported: Group | undefined
+  const url = importedWingUrl(worn.back)
+  onWing?.(url ? 'loading' : 'none')
+  if (url) void import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
+    if (!live) return
+    const { scene } = await new GLTFLoader().loadAsync(url)
+    if (!live) { disposeWing(scene, true); return }
+    if (worn.back === ZERO_ROBO_ID) scene.traverse((child) => {
+      if (!(child instanceof Mesh)) return
+      for (const mat of Array.isArray(child.material) ? child.material : [child.material]) {
+        if (!(mat instanceof MeshStandardMaterial)) continue
+        mat.metalness = .12
+        mat.emissive.copy(mat.color)
+        mat.emissiveIntensity = .27
+      }
+    })
+    const root = new Group()
+    root.name = worn.back!
+    root.position.set(0, 2.1, worn.cape ? -6.4 : -4.4)
+    root.add(scene)
+    const hinges: Array<{ pivot: Group; side: number }> = []
+    if (worn.back === ZERO_ANGEL_ID) for (const [name, side] of [['wing-left', -1], ['wing-right', 1]] as const) {
+      const wing = scene.getObjectByName(name)
+      if (!wing) continue
+      const pivot = new Group()
+      pivot.position.x = side * 2.6
+      scene.add(pivot)
+      pivot.attach(wing)
+      hinges.push({ pivot, side })
+    }
+    let clock = 0
+    imported = root
+    view.attachCosmetic('body', root, reduce || !hinges.length ? undefined : (dt) => {
+      clock += Math.max(0, Math.min(.05, dt))
+      for (const { pivot, side } of hinges) {
+        pivot.rotation.y = side * (.08 + .14 * Math.sin(clock * 3.9))
+        pivot.rotation.z = side * (.025 + .045 * Math.cos(clock * 3.9))
+      }
+    })
+    onWing?.('ready')
+  }).catch(() => { if (live) onWing?.('failed') })
   return () => {
+    live = false
     view.clearCosmetics()
+    if (imported) disposeWing(imported, false)
     for (const material of materials) material.dispose()
   }
 }
