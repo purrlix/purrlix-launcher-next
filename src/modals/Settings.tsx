@@ -461,7 +461,7 @@ export function Settings({ on, localOnly = false }: { on: boolean; localOnly?: b
                 }}
               ></button>
             ))}
-            <PremiumSwatches current={accent} onPick={setAccent} />
+            {!localOnly && <PremiumSwatches current={accent} onPick={setAccent} />}
             <span className="s2-sw-wrap">
               <button
                 aria-label={t('Свой цвет')}
@@ -486,7 +486,8 @@ export function Settings({ on, localOnly = false }: { on: boolean; localOnly?: b
           </div>
         </Group>
         <Group title={t('Тема лаунчера')}>
-          <ThemeRow />
+          {!localOnly && <ThemeRow />}
+          {localOnly && <Row title="Local appearance" hint="Use the free button colors above." keys="local theme appearance color" />}
           <FestiveRow />
         </Group>
       </Block>
@@ -887,7 +888,7 @@ export function Settings({ on, localOnly = false }: { on: boolean; localOnly?: b
       </Group>
 
       </>}
-      {localOnly && <Group title="Purrlix cosmetics">
+      {localOnly && <Group title="Zero cosmetics">
         <Row title="Free wardrobe" hint="Edit your skin and local cosmetics" keys="free cosmetic wardrobe cape skin">
           <button type="button" className="btn sm secondary" onClick={() => useUi.getState().setScreen('skins')}>Open Cosmetics</button>
         </Row>
@@ -1298,7 +1299,7 @@ export function Settings({ on, localOnly = false }: { on: boolean; localOnly?: b
         <Row title={t('Собран на GitHub')} hint={ver ? 'v' + ver : undefined} keys="github исходный код открытый безопасность вирус проверить сборка">
           <button
             className="btn md secondary"
-            onClick={() => void openUrl(localOnly ? 'https://github.com/purrlix/launcher/actions' : 'https://github.com/millida/launcher/releases' + (ver ? '/tag/v' + ver : '')).catch(() => {})}
+            onClick={() => void openUrl(localOnly ? 'https://github.com/purrlix/purrlix-launcher-next/actions' : 'https://github.com/millida/launcher/releases' + (ver ? '/tag/v' + ver : '')).catch(() => {})}
           >
             {t('Открыть')}
           </button>
