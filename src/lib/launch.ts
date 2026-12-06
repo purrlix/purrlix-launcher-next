@@ -135,7 +135,7 @@ export async function discordPresence(status?: string, server?: string | null): 
   // Discord shows this to people of every language, so it is English regardless of the UI language.
   const details = playing ? (label ? `Playing · ${label}` : 'In game') : 'In launcher'
   const place = (session && (session.serverName || session.server)) || server || ''
-  const state = playing && place ? `Server: ${place}` : nick ? `Nick: ${nick}` : 'Purrlix Launcher'
+  const state = playing && place ? `Server: ${place}` : nick ? `Nick: ${nick}` : 'Zero Client'
   return ipcDiscordPresence(details, state, playing)
     .then((st) => (st && st.userId) || '')
     .catch(() => '')

@@ -81,7 +81,7 @@ fn failure_box(text: &str) -> bool {
         return false;
     }
     let wide = |s: &str| -> Vec<u16> { s.encode_utf16().chain(std::iter::once(0)).collect() };
-    let (body, title) = (wide(text), wide("Purrlix Launcher"));
+    let (body, title) = (wide(text), wide("Zero Client"));
     let answer = unsafe { MessageBoxW(std::ptr::null_mut(), body.as_ptr(), title.as_ptr(), MB_YESNO | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST) };
     answer == IDYES
 }

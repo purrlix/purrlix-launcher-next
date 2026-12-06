@@ -1,13 +1,13 @@
 .pw-screen { height: 100%; min-height: 0; overflow: auto; }
 .pw-layout { display: grid; grid-template-columns: minmax(250px, .88fr) minmax(360px, 1.12fr); gap: 16px; min-height: 450px; height: 100%; padding: 16px; box-sizing: border-box; }
-.pw-stage, .pw-panel { min-width: 0; min-height: 0; border: 1px solid #76539370; border-radius: 16px; background: #1a1128; }
+.pw-stage, .pw-panel { min-width: 0; min-height: 0; border: 1px solid #47727d70; border-radius: 16px; background: #0c2230; }
 .pw-stage { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; isolation: isolate; }
 .pw-stage-pixels { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .72; overflow: hidden; }
 .pw-stage-pixels > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.pw-stage-title, .pw-stage-footer { display: flex; align-items: center; gap: 8px; padding: 12px; z-index: 1; color: #faf0ff; }
-.pw-stage-title > span:last-child { margin-left: auto; color: #ecd8fc; overflow: hidden; text-overflow: ellipsis; }
-.pw-stage-footer { justify-content: space-between; background: #22143590; }
-.pw-dot { width: 7px; height: 7px; background: #f3a4eb; box-shadow: 0 0 12px #af70fb; }
+.pw-stage-title, .pw-stage-footer { display: flex; align-items: center; gap: 8px; padding: 12px; z-index: 1; color: #eefcfb; }
+.pw-stage-title > span:last-child { margin-left: auto; color: #bce3e3; overflow: hidden; text-overflow: ellipsis; }
+.pw-stage-footer { justify-content: space-between; background: #102a3990; }
+.pw-dot { width: 7px; height: 7px; background: #9ff6dd; box-shadow: 0 0 12px #4dc7a7; }
 .pw-stage-image { position: relative; min-height: 260px; display: grid; place-items: center; }
 .pw-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
 .pw-canvas:active { cursor: grabbing; }
@@ -28,31 +28,31 @@
 .pw-flat-emote { animation: pw-salute .65s ease-in-out 3; }
 @keyframes pw-salute { 45% { transform: translateY(-8px) rotate(-5deg); } }
 .pw-worn { display: flex; min-width: 0; flex-wrap: wrap; gap: 4px; }
-.pw-worn button { cursor: pointer; width: 26px; height: 26px; padding: 2px; background: #44205b; border: 1px solid #8253ab; border-radius: 4px; }
+.pw-worn button { cursor: pointer; width: 26px; height: 26px; padding: 2px; background: #194353; border: 1px solid #538685; border-radius: 4px; }
 .pw-worn svg { width: 100%; height: 100%; display: block; }
 .pw-panel { display: flex; flex-direction: column; overflow: auto; gap: 13px; padding: 16px; }
-.pw-header h2 { color: #fff6ff; margin: 3px 0 5px; font-size: 26px; }
-.pw-header p, .pw-item p, .pw-muted { color: #d7c7e6; margin: 0; }
-.pw-kicker { color: #f2a9e8 !important; font-size: 10px; letter-spacing: 1.2px; font-weight: 800; }
+.pw-header h2 { color: #f2fffc; margin: 3px 0 5px; font-size: 26px; }
+.pw-header p, .pw-item p, .pw-muted { color: #b9d5db; margin: 0; }
+.pw-kicker { color: #9bf0d7 !important; font-size: 10px; letter-spacing: 1.2px; font-weight: 800; }
 .pw-panel .ch-secs { flex-wrap: wrap; gap: 4px; }
 .pw-panel .ch-slot { min-width: 49px; }
 .pw-content { padding-top: 5px; min-height: 140px; }
 .pw-collection { display: grid; gap: 10px; }
-.pw-item-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; color: #dec7ef; font-size: 11px; font-weight: 700; }
+.pw-item-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px; color: #b9e3e0; font-size: 11px; font-weight: 700; }
 .pw-item-tags .pw-item-equipped { color: #a7efcf; }
-.pw-item .pw-game-note { margin-top: 5px; font-size: 12px; color: #cab4db; }
+.pw-item .pw-game-note { margin-top: 5px; font-size: 12px; color: #b2cbd2; }
 .pw-content .btn { white-space: normal; }
-.pw-item { display: grid; grid-template-columns: 102px minmax(0, 1fr); align-items: center; gap: 15px; background: #291938; border: 1px solid #80579c70; border-radius: 12px; padding: 12px; }
-.pw-item[data-equipped=true] { border-color: #d68df3; }
-.pw-art { display: grid; place-items: center; height: 92px; border-radius: 8px; background: radial-gradient(#5b3978, #22142d); }
-.pw-art svg { width: 66px; height: 66px; filter: drop-shadow(0 3px #170e23); }
-.pw-cape-art { width: 40px; height: 64px; margin-top: 1px; background-image: url('/capes/purrlix-pink.png'); background-size: 256px 128px; background-position: -48px -4px; image-rendering: pixelated; filter: drop-shadow(0 3px #170e23); }
-.pw-item h3 { color: #fff4fd; margin: 3px 0 5px; font-size: 18px; }
+.pw-item { display: grid; grid-template-columns: 102px minmax(0, 1fr); align-items: center; gap: 15px; background: #112d3c; border: 1px solid #4a7f8670; border-radius: 12px; padding: 12px; }
+.pw-item[data-equipped=true] { border-color: #80e9cb; }
+.pw-art { display: grid; place-items: center; height: 92px; border-radius: 8px; background: radial-gradient(#275669, #102433); }
+.pw-art svg { width: 66px; height: 66px; filter: drop-shadow(0 3px #081924); }
+.pw-cape-art { width: 40px; height: 64px; margin-top: 1px; background-image: url('/capes/purrlix-pink.png'); background-size: 256px 128px; background-position: -48px -4px; image-rendering: pixelated; filter: drop-shadow(0 3px #081924); }
+.pw-item h3 { color: #effffc; margin: 3px 0 5px; font-size: 18px; }
 .pw-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
 .pw-item .pw-actions { margin-top: 10px; }
 .pw-shelf { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.pw-row { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; background: #291938; border-radius: 8px; color: #f2e7fc; }
-.pw-status { min-height: 1.4em; color: #f6bbf1; margin: 8px 0 0; }
+.pw-row { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; background: #112d3c; border-radius: 8px; color: #def1f2; }
+.pw-status { min-height: 1.4em; color: #a7edd9; margin: 8px 0 0; }
 @media (max-width: 760px) { .pw-layout { height: auto; grid-template-columns: 1fr; } .pw-stage { min-height: 350px; } .pw-panel { overflow: visible; } }
 @media (max-width: 420px) { .pw-item { grid-template-columns: 65px minmax(0, 1fr); } .pw-art svg { width: 45px; height: 45px; } }
 @media (prefers-reduced-motion: reduce) { .pw-flat-emote { animation: none; } }

@@ -68,6 +68,7 @@ import { Select } from '../components/Select'
 import { type MarketFeature, marketOffers, t, useMarket, useT } from '../i18n'
 import { LangPicker } from '../components/LangPicker'
 import { readPref, writePref } from '../lib/prefs'
+import { ZERO_DEFAULT_ACCENT_ID } from '../lib/accent'
 import { musicAutostartOn, setMusicAutostart } from '../state/music'
 import { setTelemetryEnabled, telemetryEnabled, track, trackFailure } from '../lib/telemetry'
 import { getAccount, getMillidaAccount, useAccounts } from '../state/accounts'
@@ -168,9 +169,9 @@ function initialCustomHex(): string {
 function initialAccent(): string {
   try {
     const s = JSON.parse(localStorage.getItem('m-accent') || 'null')
-    if (s) return s.id
+    if (s?.id && s.id !== 'purrlix-purple') return s.id
   } catch {}
-  return 'green'
+  return ZERO_DEFAULT_ACCENT_ID
 }
 
 type SecId = 'look' | 'graphics' | 'sound' | 'game' | 'clips' | 'files' | 'account' | 'about'

@@ -31,7 +31,7 @@ export interface LocalItem {
 }
 
 export const LOCAL_WARDROBE: readonly LocalItem[] = [
-  { id: PURRLIX_CAPE_ID, slot: 'cape', name: 'Purrlix Pink', description: 'Pink pixel cape with the Purrlix P.', tint: '#f88fda' },
+  { id: PURRLIX_CAPE_ID, slot: 'cape', name: 'Rose Pixel Cape', description: 'A pink pixel-art cape.', tint: '#f88fda' },
   { id: PURRLIX_CROWN_ID, slot: 'head', name: 'Amethyst Crown', description: 'A silver circlet with floating, slowly orbiting amethyst gems.', tint: '#c58bff' },
   { id: 'purrlix-badge', slot: 'body', name: 'Star Badge', description: 'A bright pixel badge for your chest.', tint: '#ffd37b' },
   { id: PURRLIX_PRISM_ID, slot: 'body', name: 'Prism Pin', description: 'A mint crystal pin with a silver pixel frame.', tint: '#8ef6d4' },

@@ -105,7 +105,7 @@ export const isUnauthorized = (e: unknown): boolean => /^(error:\s*)?unauthorize
 const PURRLIX_CLOUD = false
 
 export async function api<T = any>(pathname: string, opts?: RequestInit): Promise<T> {
-  if (!PURRLIX_CLOUD) throw new Error('This online service is not included in Purrlix.')
+  if (!PURRLIX_CLOUD) throw new Error('This online service is not included in Zero Client.')
   const method = ((opts && opts.method) || 'GET').toUpperCase()
   if (!isPolledRoute(pathname, method)) {
     const r = await apiOnce<T>(pathname, opts)

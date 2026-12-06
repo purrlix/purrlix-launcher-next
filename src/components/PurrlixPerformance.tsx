@@ -61,7 +61,7 @@ export function PurrlixPerformance() {
       if (!await uiConfirm(
         enable
           ? `Enable FPS Boost in ${target}? This downloads compatible performance mods and applies lighter video and Java settings to this build only.`
-          : `Turn off FPS Boost in ${target}? Purrlix removes the mods managed by Boost and restores the video settings it saved.`,
+          : `Turn off FPS Boost in ${target}? Zero Client removes the mods managed by Boost and restores the video settings it saved.`,
         { title: 'FPS Boost', confirmLabel: enable ? 'Enable Boost' : 'Disable Boost', cancelLabel: 'Cancel', danger: false },
       )) return
       // Revalidate after the confirmation and hardware probe, which can take time.
@@ -90,7 +90,7 @@ export function PurrlixPerformance() {
   return (
     <section className="purrlix-hud-setup" aria-labelledby="purrlix-performance-title">
       <h2 id="purrlix-performance-title">FPS Boost</h2>
-      <p>Optional: add compatible performance mods and lighter settings to your Purrlix Client build. Other modpacks stay unchanged.</p>
+      <p>Optional: add compatible performance mods and lighter settings to your client build. Other modpacks stay unchanged.</p>
       {choice && <div className="purrlix-hud-actions">
         <button type="button" className={'btn md ' + (choice.enabled ? 'secondary' : 'primary')}
           disabled={busy || gameRunning || launching} onClick={() => void toggle()}>
@@ -99,7 +99,7 @@ export function PurrlixPerformance() {
       </div>}
       <p role="status" style={{ marginBlockStart: 8 }}>
         {!desktop ? 'Available in the Windows launcher.'
-          : !choice ? 'Select a local Purrlix Client Fabric 1.21.11 build to use FPS Boost.'
+          : !choice ? 'Select a local client Fabric 1.21.11 build to use FPS Boost.'
           : gameRunning || launching ? 'Close Minecraft before changing FPS Boost.'
           : choice.enabled ? `On for ${choice.profile}.${choice.skipped.length ? ` ${choice.skipped.length} incompatible or unavailable mods were skipped.` : ''}`
           : `Off for ${choice.profile}.`}

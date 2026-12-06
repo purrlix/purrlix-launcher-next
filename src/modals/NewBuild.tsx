@@ -281,7 +281,7 @@ export function NewBuildModal() {
               <Icon id="i-alert" />
               <b>{t('Внимание')}</b>
               <ul>
-                <li>No Purrlix client cosmetics</li>
+                <li>No Zero Client cosmetics</li>
                 <li>{t('Не будет оптимизации и буста FPS')}</li>
                 <li>{t('Не поставить моды')}</li>
               </ul>

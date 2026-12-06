@@ -29,7 +29,7 @@
 
 try {
   var ac = JSON.parse(localStorage.getItem('m-accent') || 'null')
-  if (ac) {
+  if (ac && ac.id !== 'purrlix-purple') {
     var r = document.documentElement.style
     r.setProperty('--m-accent', ac.textC || ac.c)
     r.setProperty('--m-accent-hover', ac.h)

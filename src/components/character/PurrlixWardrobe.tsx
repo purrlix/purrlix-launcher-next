@@ -168,10 +168,10 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
         if (!ms) throw new Error('Sign in to Microsoft again before uploading a skin.')
         if (!alive.current) return
         await msUploadSkin(ms.id, png, skin.slim)
-        if (alive.current) setStatus('Skin uploaded to your Minecraft account. Purrlix accessories were not uploaded.')
+        if (alive.current) setStatus('Skin uploaded to your Minecraft account. Zero Client accessories were not uploaded.')
       } else if (account.kind === 'offline') {
         await setLocalSkin(png, null, skin.slim)
-        if (alive.current) setStatus('Skin saved for the launcher’s local skin support. Purrlix wardrobe items are managed separately.')
+        if (alive.current) setStatus('Skin saved for the launcher’s local skin support. Wardrobe items are managed separately.')
       }
     } catch (e) { if (alive.current) setStatus(String(e)) }
     finally { if (alive.current) setBusy(false) }
@@ -284,7 +284,7 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
               {items.map((selected) => (
                 <article className="pw-item" key={selected.id} data-item-id={selected.id} aria-label={selected.name} data-equipped={worn[selected.slot] === selected.id}>
                   <div className="pw-art">
-                    {selected.id === PURRLIX_CAPE_ID ? <span className="pw-cape-art" aria-label="Pink Purrlix cape" /> : <WardrobeArt slot={selected.slot} color={selected.tint} itemId={selected.id} />}
+                    {selected.id === PURRLIX_CAPE_ID ? <span className="pw-cape-art" aria-label="Rose Pixel Cape" /> : <WardrobeArt slot={selected.slot} color={selected.tint} itemId={selected.id} />}
                   </div>
                   <div className="pw-item-copy">
                     <div className="pw-item-tags">
@@ -308,7 +308,7 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
                 <button type="button" className="btn sm primary" onClick={saveLook}>Save current look</button>
                 {outfits.length ? outfits.map((o) => (
                   <div className="pw-row" key={o.id}>
-                    <span>{o.name}{localCapeFile(o.cape) ? ' · Custom cape' : capeIdOf(o.cape) ? ' · Purrlix Pink' : ''}</span>
+                    <span>{o.name}{localCapeFile(o.cape) ? ' · Custom cape' : capeIdOf(o.cape) ? ' · Rose Pixel Cape' : ''}</span>
                     <div className="pw-actions">
                       <button type="button" className="btn sm secondary" aria-pressed={activeOutfit === o.id} onClick={() => wearLook(o)}>Equip look</button>
                       <button type="button" className="btn sm secondary" onClick={() => rememberOutfit(removeOutfit(outfits, o.id))}>Delete saved look</button>

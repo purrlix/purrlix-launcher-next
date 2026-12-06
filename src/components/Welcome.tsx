@@ -124,7 +124,7 @@ export function Welcome({ localOnly = false }: { localOnly?: boolean }) {
           const at = (order[y * cols + x] / max) * DISSOLVE_MS
           if (t >= at + FLASH_MS) continue
           left++
-          ctx.fillStyle = localOnly ? (t >= at ? '#a071f2' : '#382460') : (t >= at ? '#3fbf5c' : '#155f2a')
+          ctx.fillStyle = localOnly ? (t >= at ? '#64dbc0' : '#0d2839') : (t >= at ? '#3fbf5c' : '#155f2a')
           ctx.fillRect(x * CELL, y * CELL, CELL, CELL)
         }
       if (left) raf = requestAnimationFrame(tick)

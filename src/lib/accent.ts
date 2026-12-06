@@ -197,6 +197,7 @@ export function paintAccent(a: AccentVars, settled = false) {
 }
 
 const ACCENT_KEY = 'm-accent'
+export const ZERO_DEFAULT_ACCENT_ID = 'mint'
 const ACCENT_MAX = 256
 
 export function saveAccent(a: AccentVars) {
@@ -211,7 +212,7 @@ export function saveAccent(a: AccentVars) {
 function paintStored(): boolean {
   try {
     const stored = JSON.parse(readPref(ACCENT_KEY, '') || 'null')
-    if (stored && typeof stored === 'object' && typeof stored.c === 'string') {
+    if (stored && typeof stored === 'object' && typeof stored.c === 'string' && stored.id !== 'purrlix-purple') {
       const kept = stored as Accent
       const accent = readsOnUi(kept.c) ? kept : computeAccent(kept)
       paintAccent(accent)
@@ -226,7 +227,7 @@ function paintStored(): boolean {
 /// while the durable copy still holds it, so the paint runs again once that copy
 /// has landed. Until then the inline values `boot.js` wrote stay in place.
 export async function initAccent(): Promise<void> {
-  if (!paintStored()) paintAccent(computeAccent({ id: "purrlix-purple", c: "#8654eb", h: "#9d72ff", s: "#322054" }))
+  if (!paintStored()) paintAccent(computeAccent({ ...accentFromHex('#5FE0B0'), id: ZERO_DEFAULT_ACCENT_ID }))
   await hydratePrefs()
   paintStored()
 }

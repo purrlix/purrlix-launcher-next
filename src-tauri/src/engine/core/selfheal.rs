@@ -18,7 +18,7 @@ use super::selfupdate::{fallback_latest, fallback_stage, is_newer, run_installer
 const BOOT_GRACE: Duration = Duration::from_secs(60);
 const UNOPENED_LOOKUP: Duration = Duration::from_secs(10);
 const MAX_ATTEMPTS: u32 = 3;
-const DOWNLOAD_PAGE: &str = "https://purrlix-services.invalid/launcher";
+const DOWNLOAD_PAGE: &str = "https://github.com/purrlix/purrlix-launcher-next/actions/workflows/windows.yml";
 const DOWNLOAD_BUTTON: &str = concat!("Скачать", " / Download");
 const CLOSE_BUTTON: &str = concat!("Закрыть", " / Close");
 
@@ -192,7 +192,7 @@ async fn heal(app: &AppHandle, unopened: bool) -> Result<bool, String> {
 
 /// Last resort when recovery failed: a native system dialog, since the webview
 /// is exactly what is broken.
-// If healing did not work, we show the normal window that offers to open the launcher download page on millida.net.
+// If healing did not work, we show the normal window that offers to open the Zero Client Windows build page.
 async fn offer_manual_download(reason: &str) {
     // The translations arrive from the webview, which is the part that failed, so the dialog speaks both languages.
     let text = format!(
@@ -200,7 +200,7 @@ async fn offer_manual_download(reason: &str) {
         reason
     ) + "\n\nThe launcher could not open and could not update itself.\n\nDownload the latest version from the website and install it over the current one: your builds, worlds and accounts stay in place.";
     let answer = rfd::AsyncMessageDialog::new()
-        .set_title("Purrlix Launcher")
+        .set_title("Zero Client")
         .set_description(&text)
         .set_level(rfd::MessageLevel::Error)
         .set_buttons(rfd::MessageButtons::OkCancelCustom(DOWNLOAD_BUTTON.into(), CLOSE_BUTTON.into()))
