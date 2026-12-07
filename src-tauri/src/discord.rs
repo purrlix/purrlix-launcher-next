@@ -1,8 +1,7 @@
 // Shows "playing Minecraft" status in Discord through the local Discord socket on this same computer.
 // It does not go to the internet itself: only the running Discord app gets the data (modpack name, server, join link). The application id below is public.
 //! Discord Rich Presence over the local Discord IPC socket. The application id
-//! controls the displayed app name and the asset images; override it with
-//! `MILLIDA_DISCORD_APP_ID`. Failures are non-fatal and retried no more often
+//! controls the displayed app name and the asset images. Failures are non-fatal and retried no more often
 //! than `RETRY_AFTER`.
 //!
 //! The socket is owned by one worker thread and never touched by a caller. A
@@ -27,8 +26,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 // Public application id from the Discord Developer Portal. Discord needs it to show the name and pictures. It is not a secret.
 const RETRY_AFTER: Duration = Duration::from_secs(30);
-const SITE_URL: &str = "https://github.com/purrlix/launcher";
-const PURRLIX_DISCORD_APP_ID: &str = "1571845947309162577";
+const ZERO_ACTIVITY_NAME: &str = "Zero Client";
+const ZERO_DISCORD_APP_ID: &str = "1571845947309162577";
 
 /// Longest a caller waits for the socket before it is told what is known so
 /// far. The frontend gives presence two seconds before it beats without the
@@ -113,7 +112,7 @@ pub struct DiscordStatus {
 pub fn status() -> DiscordStatus {
     DiscordStatus {
         connected: CONNECTED.load(Ordering::SeqCst),
-        app_id: PURRLIX_DISCORD_APP_ID.to_owned(),
+        app_id: ZERO_DISCORD_APP_ID.to_owned(),
         last_error: lock(&LAST_ERROR).clone(),
         last_activity: lock(&LAST_OK).clone(),
         user_id: if VISIBLE.load(Ordering::SeqCst) { lock(&USER_ID).clone() } else { String::new() },
@@ -214,7 +213,7 @@ fn worker(generation: u64, rx: Receiver<Job>) {
                 *lock(&LAST_TRY) = None;
                 let presence = Presence {
                     details: "In launcher".into(),
-                    state: "Purrlix Launcher".into(),
+                    state: ZERO_ACTIVITY_NAME.into(),
                     playing: false,
                 };
                 apply(&mut client, &mut since, &presence);
@@ -243,7 +242,7 @@ fn ensure_connected(client: &mut Option<DiscordIpcClient>) -> bool {
     if client.is_some() {
         return true;
     }
-    let id = PURRLIX_DISCORD_APP_ID;
+    let id = ZERO_DISCORD_APP_ID;
     {
         let mut last = lock(&LAST_TRY);
         if let Some(t) = *last {
@@ -320,8 +319,7 @@ fn apply(client: &mut Option<DiscordIpcClient>, since: &mut Option<i64>, p: &Pre
     let mut act = activity::Activity::new()
         .activity_type(ActivityType::Playing)
         .details(&p.details)
-        .state(&p.state)
-        .buttons(vec![activity::Button::new("Purrlix Launcher", SITE_URL)]);
+        .state(&p.state);
     if let Some(ts) = *since {
         act = act.timestamps(activity::Timestamps::new().start(ts));
     }
@@ -357,9 +355,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn branded_activity_uses_purrlix_identity() {
-        assert_eq!(PURRLIX_DISCORD_APP_ID, "1571845947309162577");
-        assert_eq!(SITE_URL, "https://github.com/purrlix/launcher");
+    fn branded_activity_uses_zero_identity() {
+        assert_eq!(ZERO_DISCORD_APP_ID, "1571845947309162577");
+        assert_eq!(ZERO_ACTIVITY_NAME, "Zero Client");
     }
 
     /// A worker parked in a read that never returns is how the window froze:

@@ -8,6 +8,7 @@ import { BuildIcon } from '../components/playhub/BuildIcon'
 import { Installs } from '../components/Installs'
 import { RunningGames } from '../components/lobby/RunningGames'
 import { LobbyFigure } from '../components/lobby/LobbyFigure'
+import { ZeroOutpost } from '../components/lobby/ZeroOutpost'
 import { EmoteBubble } from '../components/lobby/EmoteBubble'
 import { PartyBar } from '../components/lobby/PartyBar'
 import { PartyPanel } from '../components/lobby/PartyPanel'
@@ -268,6 +269,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
         {!localOnly && <><PixelField on={on} /><LobbyAmbience on={on} /></>}
 
       </div>
+      {localOnly && <ZeroOutpost active={on} />}
       <LobbyFigure purrlix={localOnly} />
       {!localOnly && <PartyBar on={on} />}
       {!localOnly && <EmoteBubble />}

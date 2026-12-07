@@ -449,6 +449,9 @@ export function NewBuildModal() {
             />
           </div>
         </div>
+        {loader === 'fabric' && !tpl && !join && (
+          <p className="sub">Fabric API, Sodium, Lithium, FerriteCore, Dynamic FPS and ImmediatelyFast are added only where compatible. Turn off Auto performance mods to skip these extras.</p>
+        )}
         {loader === 'fabric' && ver === '1.21.11' && !tpl && !join && (
           <p className="sub">Already installed Splash Fix from Client? A matching build reuses your local JAR.</p>
         )}

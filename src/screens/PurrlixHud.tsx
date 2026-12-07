@@ -47,7 +47,7 @@ export function PurrlixHud() {
         <ol><li>Select your <strong>0.2.55 Splash Fix .jar</strong> below.</li><li>Press <strong>Play</strong> on Home after import.</li><li>Enter a world and press <kbd>Right Shift</kbd>.</li></ol>
         <p>Target: Minecraft 1.21.11 · Fabric · Java 21. This launcher does not install its older HUD on Play.</p>
         <label><input type="checkbox" checked={performance} disabled={busy}
-          onChange={(event) => setPerformance(event.target.checked)} /> Auto-install Sodium, Lithium and FerriteCore where compatible</label>
+          onChange={(event) => setPerformance(event.target.checked)} /> Auto-install compatible performance mods (Sodium, Lithium, FerriteCore, Dynamic FPS and ImmediatelyFast)</label>
         <div className="purrlix-hud-actions">
           <button type="button" className="btn md primary" disabled={busy} onClick={() => void setup()}>{busy ? 'Importing…' : 'Import verified JAR'}</button>
           <button type="button" className="btn md secondary" onClick={() => setScreen('builds')}>Open My builds</button>

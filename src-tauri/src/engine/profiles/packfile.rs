@@ -298,11 +298,23 @@ const PERF_MODS: &[(&str, &str)] = &[
     ("sodium", "Sodium"),
     ("lithium", "Lithium"),
     ("ferrite-core", "FerriteCore"),
+    ("dynamic-fps", "Dynamic FPS"),
+    ("immediatelyfast", "ImmediatelyFast"),
 ];
 
 fn auto_perf_candidates(has_api: bool, bad_driver: bool) -> impl Iterator<Item = (&'static str, &'static str)> {
     PERF_MODS.iter().copied().filter(move |(slug, _)| {
-        !(has_api && *slug == "fabric-api") && !(bad_driver && *slug == "sodium")
+        !(has_api && *slug == "fabric-api")
+            && !(bad_driver && matches!(*slug, "sodium" | "immediatelyfast"))
+    })
+}
+
+// delete_content operates on the enabled name and its disabled sibling.
+fn auto_candidate_is_new(prior: &std::collections::HashSet<std::ffi::OsString>, name: &str) -> bool {
+    let disabled = format!("{name}.disabled");
+    !prior.iter().any(|file| {
+        let file = file.to_string_lossy();
+        file.eq_ignore_ascii_case(name) || file.eq_ignore_ascii_case(&disabled)
     })
 }
 
@@ -332,15 +344,47 @@ pub(crate) async fn setup_new_purrlix_fabric(
     }
     if !performance { return result; }
     let bad_driver = driver_issue().is_some();
-    if bad_driver { result.skipped.push("Sodium (incompatible graphics driver)".into()); }
+    if bad_driver {
+        result.skipped.extend([
+            "Sodium (incompatible graphics driver)".into(),
+            "ImmediatelyFast (graphics-driver safety check)".into(),
+        ]);
+    }
+    let mods = profile_dir(&profile.name).join("mods");
     for (slug, title) in auto_perf_candidates(has_api, bad_driver) {
         if refuse_author_locked(&profile.name, "mod").is_err() {
             result.skipped.push(title.into());
             continue;
         }
+        // Snapshot actual filenames immediately before each candidate so a
+        // failed automatic check can never remove an earlier/manual JAR.
+        let prior = match std::fs::read_dir(&mods) {
+            Ok(entries) => entries
+                .map(|entry| entry.map(|entry| entry.file_name()))
+                .collect::<std::io::Result<std::collections::HashSet<_>>>(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Default::default()),
+            Err(e) => Err(e),
+        };
+        let Ok(prior) = prior else {
+            result.skipped.push(format!("{title} (mods folder could not be checked)"));
+            continue;
+        };
+        // install_mod deliberately has allow_mismatch=false (exact game and loader).
         match install_mod(app.clone(), slug.into(), profile.version.clone(), profile.name.clone()).await {
-            Ok(out) if !out.file.is_empty() && out.warning.is_empty() => result.installed.push(title.into()),
-            Ok(out) if !out.file.is_empty() => result.skipped.push(format!("{title} (check dependencies)")),
+            Ok(out) if !out.file.is_empty() => {
+                let blockers = settle_installed_jar(&profile.name, &out.file).await;
+                // The earlier catalog warning can be stale after settlement;
+                // only verified loader/dependency blockers justify rollback.
+                if blockers.is_clear() {
+                    result.installed.push(title.into());
+                } else if !auto_candidate_is_new(&prior, &out.file) {
+                    result.skipped.push(format!("{title} (incompatible; existing file was left untouched)"));
+                } else if delete_content(&profile.name, "mod", &out.file).is_ok() {
+                    result.skipped.push(format!("{title} (incompatible or missing dependencies)"));
+                } else {
+                    result.skipped.push(format!("{title} (could not remove a new incompatible file; check Mods before Play)"));
+                }
+            }
             _ => result.skipped.push(format!("{title} (no compatible download or unavailable)")),
         }
     }
@@ -423,9 +467,19 @@ mod private_client_setup_tests {
     fn curated_set_skips_pinned_api_duplicates_and_known_bad_drivers() {
         use super::auto_perf_candidates as candidates;
         let slugs = |api, bad| candidates(api, bad).map(|(slug, _)| slug).collect::<Vec<_>>();
-        assert_eq!(slugs(false, false), ["fabric-api", "sodium", "lithium", "ferrite-core"]);
-        assert_eq!(slugs(true, false), ["sodium", "lithium", "ferrite-core"]);
-        assert_eq!(slugs(true, true), ["lithium", "ferrite-core"]);
+        assert_eq!(slugs(false, false), ["fabric-api", "sodium", "lithium", "ferrite-core", "dynamic-fps", "immediatelyfast"]);
+        assert_eq!(slugs(true, false), ["sodium", "lithium", "ferrite-core", "dynamic-fps", "immediatelyfast"]);
+        assert_eq!(slugs(true, true), ["lithium", "ferrite-core", "dynamic-fps"]);
+        assert_eq!(slugs(false, true), ["fabric-api", "lithium", "ferrite-core", "dynamic-fps"]);
+    }
+
+    #[test]
+    fn rollback_never_targets_an_existing_enabled_or_disabled_jar() {
+        let before = ["Unrelated.jar", "SODIUM.JAR.DISABLED", "Fabric-API.jar"]
+            .into_iter().map(std::ffi::OsString::from).collect();
+        assert!(super::auto_candidate_is_new(&before, "dynamic-fps.jar"));
+        assert!(!super::auto_candidate_is_new(&before, "sodium.jar"));
+        assert!(!super::auto_candidate_is_new(&before, "fabric-api.jar"));
     }
 
     #[test]
@@ -511,3 +565,4 @@ pub(crate) async fn import_pack_archive(
     if res.is_ok() { progress.step(100.0, "Сборка импортирована") }
     res
 }
+

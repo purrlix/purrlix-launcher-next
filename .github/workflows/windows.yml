@@ -82,6 +82,7 @@ jobs:
 
       - run: bun install --frozen-lockfile
       - run: python scripts/purrlix-default-skins.py
+      - run: bun run typecheck
 
       - name: Test free Purrlix cosmetics
         run: bun test src/lib/purrlixWardrobe.test.ts
@@ -101,7 +102,7 @@ jobs:
         working-directory: src-tauri
         run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked export_name_tests
 
-      - name: Test Purrlix Discord activity
+      - name: Test Zero Client Discord activity
         shell: bash
         working-directory: src-tauri
         run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked discord::tests
@@ -149,7 +150,7 @@ jobs:
             'Client setup accepts the previously verified legacy input only. A new private Fabric mod is not bundled.',
             'This installer does not auto-install a client mod or change Minecraft’s native loading screen by itself.',
             'Launcher cosmetics are not evidence of in-game compatibility.',
-            'New Fabric builds default to version-matched Fabric API, Sodium, Lithium and FerriteCore. Third-party packs are unchanged.',
+            'New Fabric builds can install a compatible performance set automatically. Imported modpacks are unchanged.',
             'Custom cape PNGs saved in Cosmetics > Capes remain local to the launcher lobby.',
             'Servers is a separate launcher tab with saved addresses, banners, favorites and on-demand status.',
           ]
@@ -163,6 +164,19 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: ${{ runner.temp }}/purrlix-binaries/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Stage corresponding source archive
+        shell: bash
+        run: git archive --format=zip --prefix=Zero-Client-Source/ --output="$RUNNER_TEMP/Zero-Client-Corresponding-Source.zip" "$GITHUB_SHA"
+
+      - name: Upload corresponding source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zero-Client-Corresponding-Source
+          path: ${{ runner.temp }}/Zero-Client-Corresponding-Source.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
