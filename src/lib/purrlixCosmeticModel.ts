@@ -266,16 +266,22 @@ export function mountLocalCosmetics(
     })
     const root = new Group()
     root.name = worn.back!
-    root.position.set(0, 2.1, worn.cape ? -6.4 : -4.4)
+    // The feathers' inner roots are inset ~4.4 units into their exported
+    // mesh; Robo's mounting plate is already at z=0. Align those actual
+    // attachment points to the torso's rear skin layer, not the furthest tip.
+    const feathered = worn.back === ZERO_ANGEL_ID
+    root.position.set(0, 2.1, (feathered ? 1.85 : -2.28) - (worn.cape ? .62 : 0))
     root.add(scene)
     const hinges: Array<{ pivot: Group; side: number }> = []
-    if (worn.back === ZERO_ANGEL_ID) for (const [name, side] of [['wing-left', -1], ['wing-right', 1]] as const) {
+    if (feathered) for (const [name, side] of [['wing-left', -1], ['wing-right', 1]] as const) {
       const wing = scene.getObjectByName(name)
       if (!wing) continue
       const pivot = new Group()
       pivot.position.x = side * 2.6
       scene.add(pivot)
       pivot.attach(wing)
+      // Keep outboard feathers swept behind the shoulders even without motion.
+      pivot.rotation.y = side * .21
       hinges.push({ pivot, side })
     }
     let clock = 0
@@ -283,7 +289,7 @@ export function mountLocalCosmetics(
     view.attachCosmetic('body', root, reduce || !hinges.length ? undefined : (dt) => {
       clock += Math.max(0, Math.min(.05, dt))
       for (const { pivot, side } of hinges) {
-        pivot.rotation.y = side * (.08 + .14 * Math.sin(clock * 3.9))
+        pivot.rotation.y = side * (.21 + .10 * Math.sin(clock * 3.9))
         pivot.rotation.z = side * (.025 + .045 * Math.cos(clock * 3.9))
       }
     })
