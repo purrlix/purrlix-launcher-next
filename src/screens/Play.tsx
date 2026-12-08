@@ -27,6 +27,8 @@ import { LOADER_NAME, fmtN, fmtPlaytime } from '../lib/format'
 import { VIDEOS } from '../lib/wallpaper'
 import { hasTauri } from '../ipc/tauri'
 import { useProfiles } from '../state/profiles'
+import { selectInstalledBuildForPlay } from '../state/playBuild'
+import { ZERO_DEFAULT_BUILD_NAME, ZERO_DEFAULT_LOADER, ZERO_DEFAULT_VERSION, zeroHomeBuild } from '../lib/zeroDefaultBuild'
 import { useAccounts } from '../state/accounts'
 import { useLobby } from '../state/lobbyMode'
 import type { LobbyMode } from '../state/lobbyMode'
@@ -168,11 +170,10 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
   const dayZero = isDayZero({ ...playStats, loaded: statsLoaded }, running.length > 0 || prelaunch.open)
   const chosen: LobbyMode | null =
     picked && (picked.kind !== 'build' || profiles.some((p) => p.name === picked.name)) ? picked : null
-  const localVersion = '1.21.4'
-  const localBuild = profiles.find((p) => chosen?.kind === 'build' && chosen.name === p.name)
-    || profiles.find((p) => p.name === useProfiles.getState().selected) || profiles[0]
+  const selected = useProfiles((s) => s.selected)
+  const localBuild = zeroHomeBuild(profiles, chosen?.kind === 'build' ? chosen.name : undefined, selected)
   const mode: LobbyMode | null =
-    (localOnly ? (localBuild ? { kind: 'build', name: localBuild.name } : { kind: 'version', version: localVersion }) : chosen) ?? (dayZero ? (anarchyPromo ? anarchyMode() : { kind: 'version', version: '1.21.11' }) : null)
+    (localOnly ? (localBuild ? { kind: 'build', name: localBuild.name } : { kind: 'version', version: ZERO_DEFAULT_VERSION }) : chosen) ?? (dayZero ? (anarchyPromo ? anarchyMode() : { kind: 'version', version: '1.21.11' }) : null)
   useFirstHourChest(on && !localOnly, playStats.total_seconds)
   const sel = mode && mode.kind === 'build' ? profiles.find((p) => p.name === mode.name) || null : null
   // Сборку «Сегодня играем» ядро готовит, пока на неё смотрят (2 с без касаний): «Играть» потом
@@ -221,7 +222,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
       localOnly ? <img src="/zero/mark.png" className="lobby-mode-reel zero-home-build-mark" alt="" /> : <ModeReel />
     )
   const modeTitle =
-    mode?.kind === 'build' ? mode.name : mode?.kind === 'version' ? 'Minecraft ' + mode.version : mode?.kind === 'premium' ? mode.title : mode?.kind === 'server' ? mode.name : t('Ещё не выбрано')
+    mode?.kind === 'build' ? mode.name : mode?.kind === 'version' ? (localOnly ? ZERO_DEFAULT_BUILD_NAME : 'Minecraft ' + mode.version) : mode?.kind === 'premium' ? mode.title : mode?.kind === 'server' ? mode.name : t('Ещё не выбрано')
   const partyOther = !!partyGoes && partyGoes !== modeTitle
   const modeMeta =
     mode?.kind === 'build' && sel ? (
@@ -236,7 +237,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
         ) : null}
       </>
     ) : mode?.kind === 'version' ? (
-      localOnly ? 'Vanilla' : 'Fabric'
+      localOnly ? 'Fabric · ' + ZERO_DEFAULT_VERSION : 'Fabric'
     ) : mode?.kind === 'premium' ? (
       mode.meta
     ) : mode?.kind === 'server' && liveServer ? (
@@ -428,11 +429,11 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
                     return
                   }
                   if (localBuild) { void realLaunch(localBuild.name); return }
-                  void withLaunchPrep('Minecraft ' + localVersion, () =>
-                    createProfile('Minecraft ' + localVersion, localVersion, false, 'vanilla', null, null),
+                  void withLaunchPrep(ZERO_DEFAULT_BUILD_NAME, () =>
+                    createProfile(ZERO_DEFAULT_BUILD_NAME, ZERO_DEFAULT_VERSION, true, ZERO_DEFAULT_LOADER, null, null, true, true, true),
                   ).then((result) => {
                     if (!result?.value) return
-                    void useProfiles.getState().refresh()
+                    selectInstalledBuildForPlay(result.value)
                     void realLaunch(result.value.name)
                   }).catch(() => showToast('Could not create the Minecraft profile. Try My builds.', 'error'))
                   return

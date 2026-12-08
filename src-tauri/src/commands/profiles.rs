@@ -380,6 +380,7 @@ pub async fn create_profile(
     icon: Option<String>,
     purrlix_new_fabric: Option<bool>,
     purrlix_performance: Option<bool>,
+    purrlix_skip_private_kit: Option<bool>,
 ) -> Result<engine::PurrlixProfileSetup, String> {
     let lid = loader.unwrap_or_else(|| if fabric { "fabric".into() } else { "vanilla".into() });
     check_version_and_loader(&version, &lid, loader_version.as_deref())?;
@@ -388,7 +389,7 @@ pub async fn create_profile(
         .filter(|v| !v.trim().is_empty())
         .filter(|_| lid != "vanilla");
     let new_fabric = fab && purrlix_new_fabric.unwrap_or(false);
-    let kit = if new_fabric {
+    let kit = if new_fabric && !purrlix_skip_private_kit.unwrap_or(false) {
         engine::previous_purrlix_private_kit(&version, &lid, pinned.as_deref())
     } else { None };
     if kit.is_some() && pinned.is_none() { pinned = Some(engine::PRIVATE_CLIENT_LOADER.into()); }

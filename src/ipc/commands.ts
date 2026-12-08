@@ -430,7 +430,8 @@ export const createProfile = (
   loaderVersion: string | null = null,
   purrlixNewFabric = false,
   purrlixPerformance = false,
-) => invoke<Profile>('create_profile', { name, version, fabric, loader, loaderVersion, icon, purrlixNewFabric, purrlixPerformance })
+  purrlixSkipPrivateKit = false,
+) => invoke<Profile>('create_profile', { name, version, fabric, loader, loaderVersion, icon, purrlixNewFabric, purrlixPerformance, purrlixSkipPrivateKit })
 
 export const deleteContent = (profile: string, kind: string, name: string) =>
   invoke<void>('delete_content', { profile, kind, name })
