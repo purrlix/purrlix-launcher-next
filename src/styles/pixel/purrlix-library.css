@@ -122,3 +122,20 @@
 .pl-fps-content dl div {background:#203237;padding:7px 9px;border-radius:5px}
 .pl-fps-content dt {font-size:11px;color:#9cbab6}
 .pl-fps-content dd {margin:2px 0 0;font-weight:650}
+
+
+.pl-fps-boost {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #42696980;
+  border-radius: 8px;
+  background: #112023;
+  color: #dcf4ef;
+}
+.pl-fps-boost-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pl-fps-boost h2 { font-size: 16px; margin: 0 0 3px; }
+.pl-fps-boost p, .pl-fps-boost label { font-size: 12px; margin: 0; }
+.pl-fps-boost label { color: #bce9dc; }
+.pl-fps-boost label input { vertical-align: -2px; accent-color: #89e4ca; }
+.pl-fps-boost p[role="status"] { color: #accac5; }

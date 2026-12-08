@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '../components/Icon'
 import { BuildIcon } from '../components/playhub/BuildIcon'
+import { PurrlixPerformance, useFpsBoostBusy } from '../components/PurrlixPerformance'
 import { installContent, installModpack } from '../ipc/commands'
 import { hasTauri } from '../ipc/tauri'
 import { MODRINTH_API, openExt } from '../lib/api'
@@ -86,6 +87,7 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
   const [error, setError] = useState('')
   const [installing, setInstalling] = useState<string | null>(null)
   const [installResult, setInstallResult] = useState('')
+  const fpsBusy = useFpsBoostBusy()
   const activeLoader = active?.loader?.toLowerCase() || (active?.fabric ? 'fabric' : 'vanilla')
   const writableBuild = !!active && !guarded.includes(active.name)
   const confirmInstall = useRef(false)
@@ -183,7 +185,7 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
   }
 
   async function install(project: Project) {
-    if (installing || confirmInstall.current) return
+    if (installing || fpsBusy || confirmInstall.current) return
     if (!hasTauri()) {
       showToast('Install modpacks in the desktop launcher. In this preview you can open the Modrinth project page.', 'error')
       return
@@ -209,7 +211,7 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
 
 
   async function installIntoBuild(projects: { slug: string; title: string }[], type: Exclude<Kind, 'modpack'>, auto = false) {
-    if (installing || confirmInstall.current) return
+    if (installing || fpsBusy || confirmInstall.current) return
     if (!hasTauri()) {
       showToast('Open the desktop launcher to install content.', 'error')
       return
@@ -283,7 +285,7 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
               <div className="pl-project-actions">
                 <button type="button" className="btn sm secondary" onClick={() => openExt('https://modrinth.com/project/' + p.slug)}>View <span className="pl-sr-only">{p.title} on Modrinth</span></button>
                 {<button type="button" className="btn sm primary"
-                  disabled={!!installing || (type !== 'modpack' && !!active && (!writableBuild || (type === 'mod' && activeLoader === 'vanilla')))}
+                  disabled={fpsBusy || !!installing || (type !== 'modpack' && !!active && (!writableBuild || (type === 'mod' && activeLoader === 'vanilla')))}
                   onClick={() => type === 'modpack' ? void install(p) : void installIntoBuild([p], type)}>
                   {installing === p.slug ? 'Installing…' : type !== 'modpack' && !active ? 'Create build to install' : 'Install'} <span className="pl-sr-only">{p.title}</span>
                 </button>}
@@ -357,7 +359,7 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
         {tab === 'catalog' && kind !== 'modpack' && (
           <div className="pl-target">
             {active ? (
-              <label>Install into <select aria-label="Install into build" value={active.name} disabled={!!installing} onChange={(e) => {
+              <label>Install into <select aria-label="Install into build" value={active.name} disabled={fpsBusy || !!installing} onChange={(e) => {
                 const build = profiles.find((p) => p.name === e.target.value)
                 if (build) { selectBuildForPlay(build.name); setInstallResult('') }
               }}>
@@ -365,7 +367,7 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
               </select></label>
             ) : <button type="button" className="btn sm secondary" onClick={() => openModal('nbModal')}>Create a build</button>}
             {kind === 'mod' && active && <button type="button" className="btn sm secondary"
-              disabled={!!installing || !writableBuild || activeLoader !== 'fabric'}
+              disabled={fpsBusy || !!installing || !writableBuild || activeLoader !== 'fabric'}
               onClick={() => void installIntoBuild(performanceMods, 'mod', true)}
             >{installing === '__auto' ? 'Installing…' : 'Auto Mods · Fabric performance'}</button>}
             {kind === 'mod' && activeLoader === 'vanilla' && <span>Mods need a modded build. Choose Fabric for Auto Mods.</span>}
@@ -373,6 +375,8 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
             {active && !writableBuild && <span>This build is protected.</span>}
           </div>
         )}
+        {tab === 'catalog' && kind === 'mod' && <PurrlixPerformance
+          profile={active} blocking={!!installing} />}
         {tab === 'catalog' && kind === 'mod' && (
           <details className="pl-fps-guide">
             <summary><Icon id="i-eye" /> FPS Setup <small>Intel HD 520 · Minecraft 1.21.11</small></summary>

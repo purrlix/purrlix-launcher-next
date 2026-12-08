@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { purrlixCrashSteps } from './purrlixCrashGuide'
 import {
-  requestWardrobeSlot, takeWardrobeSlot, takeWardrobeSelection, ZERO_ANGEL_ID, ZERO_ROBO_ID,
+  requestWardrobeSlot, requestWardrobeSkins, takeWardrobeSlot, takeWardrobeSelection, ZERO_ANGEL_ID, ZERO_ROBO_ID,
   LOCAL_WARDROBE, PURRLIX_CAPE_ID, PURRLIX_CROWN_ID, PURRLIX_BACKPACK_ID, PURRLIX_EMBER_ID, PURRLIX_PRISM_ID,
   launchBackpackPreference, launchCapePreference, launchCrownPreference, parseLocalLook, readLocalLook, toggleLocalItem, writeLocalLook,
 } from './purrlixWardrobe'
@@ -87,4 +87,11 @@ test('Home previews the exact wing once and stores both separately from native e
     expect(readLocalLook('test', storage)).toEqual({ back: itemId })
     expect(launchBackpackPreference('test', storage)).toBeUndefined()
   }
+})
+
+test('Home Skins opens the skin tab only once without a cosmetic preview request', () => {
+  requestWardrobeSlot('back', ZERO_ANGEL_ID)
+  requestWardrobeSkins()
+  expect(takeWardrobeSelection()).toEqual({ slot: 'skin' })
+  expect(takeWardrobeSelection()).toBeUndefined()
 })

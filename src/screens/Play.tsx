@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../components/Icon'
+import { PxIcon } from '../components/PxIcon'
+import { requestWardrobeSkins, requestWardrobeSlot } from '../lib/purrlixWardrobe'
 import { PurrlixExploreIcon } from '../components/lobby/PurrlixExploreIcon'
 import { tx, useLocale, useMarketOffers, useT } from '../i18n'
 import { BuildIcon } from '../components/playhub/BuildIcon'
@@ -303,15 +305,29 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
                 <span className="purrlix-action-icon" data-tone="rose"><PurrlixExploreIcon kind="servers" /></span>
                 <span><b>Servers</b><small>Browse or copy an IP</small></span><Icon id="i-chev-r" />
               </button>
-              <button type="button" className="btn secondary purrlix-home-action" onClick={() => setScreen('skins')}>
-                <span className="purrlix-action-icon" data-tone="violet"><PurrlixExploreIcon kind="wardrobe" /></span>
-                <span><b>Cosmetics</b><small>Try on a new look</small></span><Icon id="i-chev-r" />
-              </button>
             </div>
           </>}
         </nav>
       </div>
       {/* Кнопки пати стоят над «Играть» всегда: «Найти пати» на том же месте становится «Отменой». */}
+      {localOnly && (
+        <nav className="zero-home-wardrobe-links" aria-label="Character shortcuts">
+          <button type="button" className="btn secondary purrlix-home-action" onClick={() => {
+            requestWardrobeSlot('back')
+            setScreen('skins')
+          }}>
+            <span className="purrlix-action-icon"><PurrlixExploreIcon kind="wardrobe" /></span>
+            <span><b>Cosmetics</b><small>Wings, capes &amp; more</small></span><Icon id="i-chev-r" />
+          </button>
+          <button type="button" className="btn secondary purrlix-home-action" onClick={() => {
+            requestWardrobeSkins()
+            setScreen('skins')
+          }}>
+            <span className="purrlix-action-icon zero-home-skin-icon"><PxIcon name="ws-skin" /></span>
+            <span><b>Skins</b><small>Change your skin</small></span><Icon id="i-chev-r" />
+          </button>
+        </nav>
+      )}
       <div className="lobby-who">
         {!localOnly && <LobbyChips on={on} />}
       </div>

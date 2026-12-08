@@ -65,3 +65,27 @@
   .zero-outpost-depth .zero-hangar-lights {display:none !important}
   .zero-hangar-lights::before,.zero-hangar-lights::after {animation:none}
 }
+
+#s-play.purrlix-local-lobby .zero-home-wardrobe-links {
+  position:absolute;z-index:5;right:clamp(14px,4vw,58px);top:clamp(20px,15vh,135px);
+  width:clamp(120px,16vw,216px);display:grid;gap:8px;
+}
+#s-play.purrlix-local-lobby .zero-home-wardrobe-links .purrlix-home-action {
+  min-height:48px;grid-template-columns:34px minmax(0,1fr) 12px;gap:8px;
+  background:#20292de8;border-color:#62787988;box-shadow:0 3px #10161b,inset 0 1px #dbfae515;
+}
+#s-play.purrlix-local-lobby .zero-home-wardrobe-links .purrlix-home-action:hover {background:#324447}
+#s-play.purrlix-local-lobby .zero-home-wardrobe-links .purrlix-action-icon {width:34px;height:34px}
+#s-play.purrlix-local-lobby .zero-home-wardrobe-links .purrlix-explore-glyph {width:29px;height:29px}
+#s-play.purrlix-local-lobby .zero-home-skin-icon svg {width:22px;height:22px;color:#93e3c9}
+@media(max-width:900px) {
+  #s-play.purrlix-local-lobby .zero-home-wardrobe-links .purrlix-home-action {
+    grid-template-columns:24px minmax(0,1fr);gap:5px;padding:6px;min-height:38px;
+  }
+  #s-play.purrlix-local-lobby .zero-home-wardrobe-links small,
+  #s-play.purrlix-local-lobby .zero-home-wardrobe-links .purrlix-home-action > svg {display:none}
+  #s-play.purrlix-local-lobby .zero-home-wardrobe-links .purrlix-action-icon {width:24px;height:24px}
+  #s-play.purrlix-local-lobby .zero-home-wardrobe-links .purrlix-explore-glyph,
+  #s-play.purrlix-local-lobby .zero-home-skin-icon svg {width:19px;height:19px}
+  #s-play.purrlix-local-lobby .zero-home-wardrobe-links b {font-size:13px}
+}

@@ -15,10 +15,13 @@ export const ZERO_ROBO_ID = 'zero-robo-wings'
 export const HOME_FEATURED_COSMETICS = [PURRLIX_CROWN_ID, ZERO_ANGEL_ID, ZERO_ROBO_ID, PURRLIX_FOX_ID] as const
 
 // A one-time, non-equipping preview request from a featured Home tile.
-type WardrobeSelection = { slot: WardrobeSlot; itemId?: string }
+type WardrobeSelection = { slot: WardrobeSlot | 'skin'; itemId?: string }
 let pendingWardrobeSelection: WardrobeSelection | undefined
 export function requestWardrobeSlot(slot: WardrobeSlot, itemId?: string) {
   pendingWardrobeSelection = { slot, itemId }
+}
+export function requestWardrobeSkins() {
+  pendingWardrobeSelection = { slot: 'skin' }
 }
 export function takeWardrobeSelection(): WardrobeSelection | undefined {
   const selection = pendingWardrobeSelection
@@ -26,7 +29,8 @@ export function takeWardrobeSelection(): WardrobeSelection | undefined {
   return selection
 }
 export function takeWardrobeSlot(): WardrobeSlot | undefined {
-  return takeWardrobeSelection()?.slot
+  const slot = takeWardrobeSelection()?.slot
+  return slot === 'skin' ? undefined : slot
 }
 
 export type WardrobeSlot = 'cape' | 'head' | 'body' | 'back' | 'pet' | 'emote'
