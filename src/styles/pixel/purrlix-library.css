@@ -110,3 +110,15 @@
 .zero-mods .pl-project-kicker,.zero-mods .pl-section-head > span { color:#a0decf; }
 .zero-mods .pl-project-body p { color:#d1e4e3; }
 .zero-mods .pl-project-art { border-radius:8px 8px 0 0; }
+
+.pl-fps-guide {padding:0 12px;border:1px solid #42696980;border-radius:8px;background:#112023;color:#dcf4ef}
+.pl-fps-guide summary {padding:10px 2px;cursor:pointer;font-weight:700}
+.pl-fps-guide summary svg {width:16px;height:16px;vertical-align:-3px;margin:0 6px}
+.pl-fps-guide summary small {margin-inline-start:9px;font-weight:500;color:#accac5}
+.pl-fps-guide summary:focus-visible {outline:2px solid #8cffe3;outline-offset:2px}
+.pl-fps-content {border-top:1px solid #42696966;padding:0 8px 4px}
+.pl-fps-content p {margin:10px 0;color:#cbe4df;line-height:1.45}
+.pl-fps-content dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:7px;margin:0}
+.pl-fps-content dl div {background:#203237;padding:7px 9px;border-radius:5px}
+.pl-fps-content dt {font-size:11px;color:#9cbab6}
+.pl-fps-content dd {margin:2px 0 0;font-weight:650}

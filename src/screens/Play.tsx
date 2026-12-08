@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../components/Icon'
-import { WardrobeArt } from '../components/character/PurrlixWardrobeArt'
 import { PurrlixExploreIcon } from '../components/lobby/PurrlixExploreIcon'
-import { HOME_FEATURED_COSMETICS, LOCAL_WARDROBE, requestWardrobeSlot } from '../lib/purrlixWardrobe'
 import { tx, useLocale, useMarketOffers, useT } from '../i18n'
 import { BuildIcon } from '../components/playhub/BuildIcon'
 import { Installs } from '../components/Installs'
@@ -205,7 +203,9 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
       // Иконка сборки крупно по центру — как на карточке «Моих сборок»
       // (владелец 24.09.2026: мелкий сундук в углу).
       <span className="lobby-mode-cover lobby-mode-bi">
-        <BuildIcon icon={sel?.icon} name={sel?.name || mode.name} size={104} />
+        {localOnly && !sel?.icon && mode.name === 'Zero Client'
+          ? <img className="zero-home-build-mark" src="/zero/mark.png" alt="" />
+          : <BuildIcon icon={sel?.icon} name={sel?.name || mode.name} size={104} />}
       </span>
     ) : mode?.kind === 'version' ? (
       <img src={'/versions/' + mode.version + '.webp'} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
@@ -216,7 +216,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
         <AnarchyArt />
       ) : mode.banner || mode.logo ? <img src={(mode.banner || mode.logo) as string} alt="" /> : null
     ) : (
-      localOnly ? <img src="/zero/aurora-outpost.webp" className="lobby-mode-reel" alt="" /> : <ModeReel />
+      localOnly ? <img src="/zero/mark.png" className="lobby-mode-reel zero-home-build-mark" alt="" /> : <ModeReel />
     )
   const modeTitle =
     mode?.kind === 'build' ? mode.name : mode?.kind === 'version' ? 'Minecraft ' + mode.version : mode?.kind === 'premium' ? mode.title : mode?.kind === 'server' ? mode.name : t('Ещё не выбрано')
@@ -289,7 +289,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
           {!localOnly && <ServersTile on={!!on} />}
           {localOnly && <>
             <div className="purrlix-home-greeting">
-              <p><i /> AURORA OUTPOST</p>
+              <p><i /> ZERO CLIENT</p>
               <h1>{playerName ? `Welcome, ${playerName}` : 'Welcome back'}</h1>
               <span>Choose a build, make it yours, and jump in.</span>
             </div>
@@ -312,22 +312,6 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
         </nav>
       </div>
       {/* Кнопки пати стоят над «Играть» всегда: «Найти пати» на том же месте становится «Отменой». */}
-      {localOnly && <aside className="purrlix-home-feature" aria-label="Featured cosmetics">
-        <small><Icon id="i-star" /> NEW IN YOUR WARDROBE</small>
-        <h2>Outpost wardrobe</h2>
-        <p className="purrlix-feature-intro">Try on a new look for your lobby character.</p>
-        <div className="purrlix-feature-items">
-          {LOCAL_WARDROBE.filter((item) => HOME_FEATURED_COSMETICS.some((id) => id === item.id)).map((item) =>
-            <button key={item.id} type="button" className="btn secondary purrlix-feature-tile" aria-label={'Preview ' + item.name + ' in 3D'}
-              onClick={() => { requestWardrobeSlot(item.slot, item.id); setScreen('skins') }}>
-              <WardrobeArt slot={item.slot} color={item.tint} itemId={item.id} /><b>{item.name}</b>
-            </button>,
-          )}
-        </div>
-        <button type="button" className="btn sm primary" onClick={() => setScreen('skins')}>Open wardrobe <Icon id="i-chev-r" /></button>
-        <p>Launcher preview only</p>
-      </aside>}
-      {localOnly && <div className="zero-terrain-caption" aria-hidden="true"><span>01</span> AURORA OUTPOST <i /> NORTH SECTOR</div>}
       <div className="lobby-who">
         {!localOnly && <LobbyChips on={on} />}
       </div>
@@ -363,7 +347,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
               <span className="lobby-mode-art">
                 {mode && !partyOther ? modeArt : null}
                 <span className={'lobby-mode-reelbox' + (mode && !partyOther ? ' under' : '')}>
-                  {localOnly ? <img src="/zero/aurora-outpost.webp" className="lobby-mode-reel" alt="" /> : <ModeReel />}
+                  {localOnly ? <img src="/zero/mark.png" className="lobby-mode-reel zero-home-build-mark" alt="" /> : <ModeReel />}
                 </span>
                 {modeTag && !partyOther ? <span className="mode-tile-tag">{modeTag}</span> : null}
               </span>

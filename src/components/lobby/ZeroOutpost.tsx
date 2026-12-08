@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon } from '../Icon'
 import { onRenderGate, renderLive } from '../../lib/renderGate'
 import { liteOn, onLiteChange } from '../../lib/liteMode'
 import './zero-outpost.css'
@@ -12,7 +11,7 @@ const readInteractive = () => {
 type Outpost = ReturnType<typeof import('./zeroOutpostScene')['mountOutpost']>
 
 export function ZeroOutpost({ active }: { active: boolean }) {
-  const [enabled, setEnabled] = useState(readInteractive)
+  const [enabled] = useState(readInteractive)
   const [ready, setReady] = useState(false)
   const [supported, setSupported] = useState(true)
   const [ineligible, setIneligible] = useState(false)
@@ -23,6 +22,7 @@ export function ZeroOutpost({ active }: { active: boolean }) {
   useEffect(() => {
     if (!enabled || !supported) return
     const canvas = canvasRef.current!
+    const layer = canvas.parentElement
     const root = canvas.closest<HTMLElement>('.lobby-wrap')
     if (!root) return
     const media = matchMedia('(prefers-reduced-motion: reduce)')
@@ -39,6 +39,7 @@ export function ZeroOutpost({ active }: { active: boolean }) {
     const allowed = () => !media.matches && !liteOn()
     const canDraw = () => !disposed && activeRef.current && focused && view && !document.hidden && renderLive() && allowed()
     const sync = () => {
+      if (layer) layer.dataset.motion = canDraw() ? 'running' : 'paused'
       setIneligible(!allowed())
       if (!allowed()) setReady(false)
       if (!canDraw()) {
@@ -130,6 +131,7 @@ export function ZeroOutpost({ active }: { active: boolean }) {
     sync()
     return () => {
       disposed = true
+      if (layer) layer.dataset.motion = 'paused'
       if (frame) cancelAnimationFrame(frame)
       clearTimeout(timer)
       intersection?.disconnect()
@@ -148,22 +150,11 @@ export function ZeroOutpost({ active }: { active: boolean }) {
   }, [active, enabled, supported])
 
   const mode = !enabled ? 'still' : !supported || ineligible ? 'fallback' : ready ? 'interactive' : 'loading'
-  const toggle = () => {
-    const next = !enabled
-    try { localStorage.setItem(prefKey, next ? 'interactive' : 'static') } catch {}
-    setEnabled(next)
-    if (!next) setReady(false)
-  }
-
-  return <>
+  return (
     <div className="zero-outpost-depth" aria-hidden="true" data-scene-mode={mode}>
       <div className="zero-outpost-sky" />
+      <div className="zero-hangar-lights" />
       {enabled && supported ? <canvas ref={canvasRef} /> : null}
     </div>
-    <button type="button" className="zero-scene-control" aria-label="Interactive 3D scenery"
-      aria-pressed={mode === 'interactive'} onClick={toggle}
-      title={mode === 'fallback' ? 'Static wallpaper: reduced motion, low graphics or no WebGL' : 'Toggle interactive 3D wallpaper'}>
-      <Icon id="i-image" /><span>{mode === 'interactive' ? '3D scene' : 'Still scene'}</span>
-    </button>
-  </>
+  )
 }

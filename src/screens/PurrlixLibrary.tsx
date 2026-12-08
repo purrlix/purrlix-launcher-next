@@ -373,6 +373,24 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
             {active && !writableBuild && <span>This build is protected.</span>}
           </div>
         )}
+        {tab === 'catalog' && kind === 'mod' && (
+          <details className="pl-fps-guide">
+            <summary><Icon id="i-eye" /> FPS Setup <small>Intel HD 520 · Minecraft 1.21.11</small></summary>
+            <div className="pl-fps-content">
+              <p>Start here on an older laptop. Open Minecraft <b>Options → Video Settings</b> to make these changes.</p>
+              <dl>
+                <div><dt>Graphics</dt><dd>Fast</dd></div>
+                <div><dt>Render / simulation distance</dt><dd>6 / 5 chunks</dd></div>
+                <div><dt>Particles / clouds</dt><dd>Minimal / Off</dd></div>
+                <div><dt>Entity distance</dt><dd>50%</dd></div>
+                <div><dt>Mipmap levels</dt><dd>2</dd></div>
+                <div><dt>RAM starting point</dt><dd>3 GB if your PC has 16 GB</dd></div>
+              </dl>
+              <p>Keep shaders off for the first test. Play the same world before and after to compare. This guide does not change your settings or promise an FPS figure.</p>
+              <p>New Fabric builds can install compatible performance mods automatically. Existing builds and imported packs are not changed by this guide.</p>
+            </div>
+          </details>
+        )}
         {installResult && <p className="pl-message" role="status">{installResult}</p>}
         <form className="pl-search" onSubmit={submitSearch} role="search">
           <div><Icon id="i-search" /><input aria-label="Search Modrinth" type="search" value={query} maxLength={120} placeholder={tab === 'library' ? 'Search modpacks on Modrinth…' : 'Search ' + kinds.find((x) => x.id === kind)!.name.toLowerCase() + ' on Modrinth…'} onChange={(e) => setQuery(e.target.value)} /></div>

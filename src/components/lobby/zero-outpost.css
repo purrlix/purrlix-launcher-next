@@ -8,24 +8,60 @@
   opacity:1;position:absolute;width:100%;height:100%;inset:0;image-rendering:auto;z-index:auto;
 }
 .zero-outpost-sky {
-  position:absolute;inset:0;background:#081928 url('/zero/outpost-sky.svg') center 47%/cover no-repeat;
+  position:absolute;inset:0;background:#081928 url('/zero/outpost-sky.svg') center/cover no-repeat;
 }
-#s-play.purrlix-local-lobby .zero-scene-control {
-  position:absolute;z-index:6;left:24px;bottom:44px;min-height:28px;padding:5px 8px;
-  border:1px solid #77bbbd68;border-radius:5px;background:#0b2234ee;color:#cdebe8;
-  display:flex;align-items:center;gap:6px;font:700 10px/1 var(--m-font);letter-spacing:.06em;
-  cursor:pointer;
-}
-#s-play.purrlix-local-lobby .zero-scene-control:hover {background:#204455;color:#fff}
-#s-play.purrlix-local-lobby .zero-scene-control:focus-visible {outline:2px solid #8cffe3;outline-offset:3px}
-#s-play.purrlix-local-lobby .zero-scene-control svg {width:13px;height:13px}
-#s-play.purrlix-local-lobby .zero-terrain-caption {color:#aff2e2}
 #s-play.purrlix-local-lobby .btn.purrlix-home-action small {color:#cfdee9}
 #s-play.purrlix-local-lobby .lobby-mode:hover .lobby-mode-card {border-color:#92e3d6}
-@media(max-width:720px){#s-play.purrlix-local-lobby .zero-scene-control{left:12px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){#s-play.purrlix-local-lobby .zero-outpost-depth{transition:none}}
-#s-play.purrlix-local-lobby .zero-outpost-depth::after {
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,#06142185,transparent 37%,transparent 69%,#06172552),
-    linear-gradient(0deg,#05131f68,transparent 26%);
+/* Still mode shares the studio backdrop without the 3D renderer. */
+#s-play.purrlix-local-lobby .lobby-wrap .hero-live {
+  background-image:url('/zero/outpost-sky.svg');
+  background-position:center;
+}
+
+/* Charcoal studio shell, with the existing pixel control shapes intact. */
+#s-play.purrlix-local-lobby .zero-outpost-sky,
+#s-play.purrlix-local-lobby .lobby-wrap .hero-live {
+  background-color:#151b1e;
+}
+#s-play.purrlix-local-lobby .lobby-wrap .hero-live::after { display:none; }
+#s-play.purrlix-local-lobby .purrlix-lobby-look-controls button {
+  background:#263236;color:#e4efed;border-color:#62787980;
+}
+#s-play.purrlix-local-lobby .lobby-mode-card {background:#1c2729;border-color:#526964}
+#s-play.purrlix-local-lobby .lobby-mode:hover .lobby-mode-card {background:#263437;border-color:#789590}
+#s-play.purrlix-local-lobby .lobby-row {background:#121a1deb;border-color:#5d746f64}
+#s-play.purrlix-local-lobby .lobby-mode-art .zero-home-build-mark {
+  width:35px;height:35px;position:absolute;inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);object-fit:contain;border-radius:8px;
+}
+
+/* Two composited light passes; no video asset, flash, or per-frame React work. */
+.zero-hangar-lights { position:absolute;inset:0;overflow:hidden;display:none; }
+.zero-outpost-depth[data-scene-mode="interactive"] .zero-hangar-lights { display:block }
+.zero-hangar-lights::before,.zero-hangar-lights::after {
+  content:"";position:absolute;top:15%;bottom:12%;width:29%;
+  opacity:0;animation:zero-hangar-drift 9s ease-in-out infinite alternate;
+  animation-play-state:paused;
+}
+.zero-hangar-lights::before {
+  left:12%;background:radial-gradient(ellipse 42% 48% at 60% 51%,#dfa9763e,transparent);
+}
+.zero-hangar-lights::after {
+  right:11%;background:radial-gradient(ellipse 46% 50% at 40% 54%,#7baebf38,transparent);
+  animation-name:zero-hangar-drift-right;animation-duration:12s;
+}
+.zero-outpost-depth[data-motion="running"] .zero-hangar-lights::before,
+.zero-outpost-depth[data-motion="running"] .zero-hangar-lights::after {animation-play-state:running}
+@keyframes zero-hangar-drift {
+  from {opacity:.27;transform:translate3d(-9%,5%,0)}
+  to {opacity:.95;transform:translate3d(11%,-9%,0)}
+}
+@keyframes zero-hangar-drift-right {
+  from {opacity:.85;transform:translate3d(9%,-8%,0)}
+  to {opacity:.25;transform:translate3d(-11%,7%,0)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .zero-outpost-depth .zero-hangar-lights {display:none !important}
+  .zero-hangar-lights::before,.zero-hangar-lights::after {animation:none}
 }
