@@ -43,3 +43,10 @@
 .purrlix-chat-conversation input {flex:1}
 .zf-error {padding:8px 14px;color:#ffd2ba}
 @media(max-width:630px){.zf-hero{align-items:stretch;flex-direction:column}.zf-account{max-width:none}.purrlix-chat-layout{grid-template-columns:1fr}.zf-sidebar{border-right:none;border-bottom:1px solid #31515a}.purrlix-chat-threads{max-height:150px}}
+
+/* Keep the tab labels readable when a small effective viewport cannot fit one row. */
+.app .topbar.zero-navigation > button { flex-shrink:0; white-space:nowrap }
+@media (max-width:900px) {
+  .app .topbar.zero-navigation { height:auto; min-height:56px; flex-wrap:wrap; row-gap:8px !important; padding-block:8px }
+  .app .topbar.zero-navigation > .purrlix-header-actions { margin-inline-start:auto }
+}
