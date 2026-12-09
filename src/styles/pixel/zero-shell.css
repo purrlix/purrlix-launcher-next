@@ -1,16 +1,45 @@
-/* Kept separate from local profile identifiers and stored user preferences. */
-.app .topbar.zero-navigation { background:#091a28; border-color:#375a67; }
-.purrlix-friends { padding:26px; max-width:1030px; }
-.purrlix-friend-chat { margin-top:23px; padding:21px; border:1px solid #446e7c63; border-radius:14px; background:#102433; color:#ecf8fa; }
-.purrlix-friend-chat h2 { margin:0 0 14px; color:#9de5d5; }
-.purrlix-chat-layout { display:grid; grid-template-columns:minmax(128px, .32fr) 1fr; gap:16px; }
-.purrlix-chat-threads { display:flex; flex-direction:column; gap:6px; max-height:350px; overflow:auto; }
-.purrlix-chat-threads .btn { text-overflow:ellipsis; overflow:hidden; }
-.purrlix-chat-layout .btn.primary { background:#5fe0b0; color:#0e2a28; }
-.purrlix-chat-log { min-height:164px; max-height:300px; overflow:auto; display:flex; flex-direction:column; gap:7px; padding:10px; border:1px solid #446e7c62; border-radius:8px; background:#091a28; }
-.purrlix-chat-log > div { align-self:flex-start; min-width:114px; max-width:87%; padding:6px 10px; border-radius:8px; background:#183340; }
-.purrlix-chat-log > div.mine { align-self:flex-end; background:#23534f; }
-.purrlix-chat-log p { margin:0; overflow-wrap:anywhere; }
-.purrlix-chat-log small { color:#c6e0e4; font-size:10px; }
-.purrlix-chat-conversation form { display:flex; align-items:center; gap:8px; margin-top:8px; }
-.purrlix-chat-conversation input { flex:1; min-width:0; padding:8px 10px; border:1px solid #446e7c99; border-radius:6px; background:#091a28; color:#ecf8fa; font:inherit; }
+/* Keep visual UI independent of the saved game or website identities. */
+.app .topbar.zero-navigation { background:#091a28; border-color:#375a67 }
+.purrlix-friends { max-width:1120px; margin:0 auto; padding:clamp(18px,3vw,40px); color:#edf9f6 }
+.zf-hero {display:flex; justify-content:space-between; align-items:center; gap:20px; padding:clamp(18px,3vw,33px); border:1px solid #355756; background:linear-gradient(115deg,#12262b,#10273a 75%,#17363b); box-shadow:inset 0 1px #b7fff320,0 4px 0 #0c161b; border-radius:12px}
+.zf-intro h1 {margin:7px 0 4px;font-size:clamp(29px,5vw,48px);line-height:1.02}
+.zf-intro p,.zf-connect p,.zf-chat-empty p {margin:0;color:#bdd4da;max-width:38ch}
+.zf-eyebrow {color:#a3e3d3;font-size:10px;letter-spacing:.16em;font-weight:800}
+.zf-account {min-width:180px;max-width:325px;display:grid;gap:6px;padding:13px 15px;border:1px solid #45716c;background:#0d1d28;border-radius:7px;overflow-wrap:anywhere}
+.zf-account > span:not(.zf-eyebrow),.zf-account > small {color:#b7cbd5}
+.zf-account button {justify-self:start;margin-top:4px}
+.zf-tools {display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:17px 0}
+.zf-code {display:inline-block;max-width:100%;overflow-wrap:anywhere;user-select:text;padding:7px 9px;border:1px solid #45716c;border-radius:5px;background:#09151e;color:#b9ffe9}
+.zf-connect {margin-top:19px;padding:24px;background:#101f2a;border:1px solid #2e4e59;border-radius:9px;display:grid;justify-items:start;gap:14px}
+.zf-connect h2 {margin:0}
+.purrlix-friend-chat {border:1px solid #33515d;border-radius:10px;background:#0d1d28;color:#ecf8fa;overflow:hidden}
+.zf-inbox-heading {display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-bottom:1px solid #31515a;background:#152a37}
+.purrlix-friend-chat h2 {margin:0;font-size:18px;color:#e7f7f5}
+.purrlix-chat-layout {display:grid;grid-template-columns:minmax(155px,.37fr) 1fr;min-height:325px}
+.zf-sidebar {display:flex;flex-direction:column;gap:9px;padding:13px;border-right:1px solid #31515a;background:#112632;min-width:0}
+.zf-search {display:grid;gap:6px;font-size:12px;font-weight:700;color:#b8d6d7}
+.zf-search input,.purrlix-chat-conversation input {min-width:0;padding:8px 10px;border:1px solid #456771;border-radius:5px;background:#091a28;color:#ecf8fa;font:inherit}
+.purrlix-chat-threads {display:flex;flex-direction:column;gap:5px;max-height:340px;overflow:auto}
+.purrlix-chat-threads p {font-size:12px;margin:3px 0;color:#b3c8d0}
+.zf-friend {display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:left;padding:8px;font:inherit;border:1px solid #2d4d58;background:#152c39;border-radius:6px;color:#edf9f6;cursor:pointer}
+.zf-friend:hover,.zf-friend[aria-pressed=true] {background:#214840;border-color:#6aceb0}
+.zf-friend span:last-child,.zf-thread-title div {min-width:0}
+.zf-friend strong,.zf-thread-title strong,.zf-friend small,.zf-thread-title small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zf-friend small,.zf-thread-title small {color:#b5d1d5;font-size:11px}
+.zf-head {width:24px;height:24px;flex:none;display:block;image-rendering:pixelated;background-size:192px 192px;background-position:-24px -24px;box-shadow:2px 2px #0009}
+.zf-head.steve {background-image:url('/purrlix-steve.png')}
+.zf-head.alex {background-image:url('/purrlix-alex.png')}
+.zf-chat-empty {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:235px;padding:14px;text-align:center;background:radial-gradient(ellipse at center,#193442,#0b1b28 72%)}
+.zf-empty-icon {display:grid;place-items:center;border:1px solid #496f72;background:#1b373d;border-radius:9px;color:#98e4cf;width:52px;height:52px}
+.zf-empty-icon svg {width:24px;height:24px}
+.zf-thread-title {display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.purrlix-chat-conversation {min-width:0;padding:14px}
+.purrlix-chat-log {min-height:190px;max-height:335px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #355560;border-radius:6px;background:#091923}
+.purrlix-chat-log > div {align-self:flex-start;min-width:100px;max-width:90%;padding:7px 10px;border-radius:7px;background:#1a3543}
+.purrlix-chat-log > div.mine {align-self:flex-end;background:#245049}
+.purrlix-chat-log p {margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.purrlix-chat-log small {color:#c0d9dc;font-size:10px}
+.purrlix-chat-conversation form {display:flex;align-items:center;gap:8px;margin-top:9px}
+.purrlix-chat-conversation input {flex:1}
+.zf-error {padding:8px 14px;color:#ffd2ba}
+@media(max-width:630px){.zf-hero{align-items:stretch;flex-direction:column}.zf-account{max-width:none}.purrlix-chat-layout{grid-template-columns:1fr}.zf-sidebar{border-right:none;border-bottom:1px solid #31515a}.purrlix-chat-threads{max-height:150px}}

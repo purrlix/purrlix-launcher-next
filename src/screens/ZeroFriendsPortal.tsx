@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { tauri } from '../ipc/tauri'
 import { PurrlixFriendChat } from './PurrlixFriendChat'
+import { useAccounts } from '../state/accounts'
 import { rememberZeroProfile } from '../components/ZeroSignIn'
 
-const PORTAL = 'https://zeroclient.bond/user'
+const PORTAL = 'https://zeroclient.bond/friends'
 const ACTIVATE = 'https://zeroclient.bond/activate'
 type Profile = { handle: string; display_name: string | null; friend_code: string | null }
 type Prompt = { generation: number; user_code: string; expires_in: number; interval: number }
@@ -11,6 +12,8 @@ type Poll = { state: 'wait'; retry_after_ms: number } | { state: 'expired' } | {
 
 export function ZeroFriendsPortal() {
   const desktop = tauri()
+  const gameNick = useAccounts((state) => state.list.find((account) => account.id === state.active)?.nick)
+  const [showCode, setShowCode] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [prompt, setPrompt] = useState<Prompt | null>(null)
   const [busy, setBusy] = useState(false)
@@ -109,6 +112,7 @@ export function ZeroFriendsPortal() {
   async function logout() {
     if (!desktop || busy) return
     setBusy(true)
+    setShowCode(false)
     setError('')
     try { await desktop.core.invoke('zero_account_logout') }
     catch { if (mounted.current) setError('Signed out here, but server sign-out could not be confirmed.') }
@@ -116,39 +120,64 @@ export function ZeroFriendsPortal() {
   }
 
   function open(command: 'zero_account_open_activation' | 'open_zero_account_portal', fallback: string) {
-    void desktop?.core.invoke(command).catch(() => {
+    const args = command === 'zero_account_open_activation' && prompt ? { generation: prompt.generation } : undefined
+    void desktop?.core.invoke(command, args).catch(() => {
       if (mounted.current) setError('Could not open the browser. Visit ' + fallback + ' directly.')
     })
   }
 
+  const identity = profile?.display_name || profile?.handle
+  const differentNames = gameNick && profile && gameNick.toLowerCase() !== profile.handle.toLowerCase()
+  const openFriends = () => open('open_zero_account_portal', PORTAL)
+
   return (
     <section className="purrlix-friends" aria-labelledby="zero-friends-title">
-      <h1 id="zero-friends-title">Friends</h1>
-      <p>Your website account is separate from the Microsoft account you use to play Minecraft.</p>
+      <header className="zf-hero">
+        <div className="zf-intro">
+          <span className="zf-eyebrow">ZERO SOCIAL</span>
+          <h1 id="zero-friends-title">Friends</h1>
+          <p>Find your crew and pick up your conversations.</p>
+        </div>
+        {profile && <div className="zf-account">
+          <span className="zf-eyebrow">CONNECTED ZERO ACCOUNT</span>
+          <strong>{identity}</strong>
+          <span>@{profile.handle}</span>
+          {differentNames && <small>Game profile: {gameNick}. Friends are tied to @{profile.handle}.</small>}
+          <button className="btn sm secondary" type="button" disabled={busy} onClick={() => void logout()}>Switch Zero account</button>
+        </div>}
+      </header>
       {profile ? (
-        <div>
-          <p aria-live="polite">Connected as <strong>{profile.display_name || profile.handle}</strong> (@{profile.handle}).</p>
-          {profile.friend_code && <p>Your friend code: <strong>{profile.friend_code}</strong></p>}
-          <button className="btn primary" type="button" onClick={() => open('open_zero_account_portal', PORTAL)}>Manage Friends on the web</button>{' '}
-          <button className="btn secondary" type="button" disabled={busy} onClick={() => void logout()}>Disconnect website account</button>
-        </div>
+        <>
+          <div className="zf-tools">
+            <button className="btn sm primary" type="button" onClick={openFriends}>Add friend or view requests</button>
+            {profile.friend_code && <button className="btn sm secondary" type="button" aria-expanded={showCode} onClick={() => setShowCode(!showCode)}>
+              {showCode ? 'Hide friend code' : 'Show friend code'}
+            </button>}
+            {showCode && profile.friend_code && <code className="zf-code">{profile.friend_code}</code>}
+          </div>
+          <PurrlixFriendChat key={profile.handle} handle={profile.handle} onManage={openFriends} />
+        </>
       ) : prompt ? (
-        <div>
-          <p>On the activation page, sign in to your website account and enter this temporary code:</p>
-          <p aria-live="polite"><strong style={{ fontSize: '1.5em', userSelect: 'text' }}>{prompt.user_code}</strong></p>
-          <p>Only enter the code for a sign-in you started. Don’t share it with anyone.</p>
-          <button className="btn primary" type="button" onClick={() => open('zero_account_open_activation', ACTIVATE)}>Open activation page</button>{' '}
-          <button className="btn secondary" type="button" onClick={cancel}>Cancel</button>
+        <div className="zf-connect">
+          <h2>Approve this launcher</h2>
+          <p>Sign in to the Zero account that has your friends, then approve this launcher in your browser.</p>
+          <code className="zf-code" aria-live="polite">{prompt.user_code}</code>
+          <small>Only approve a code you started. Don’t share it.</small>
+          <div className="zf-tools">
+            <button className="btn sm primary" type="button" onClick={() => open('zero_account_open_activation', ACTIVATE)}>Open activation page</button>
+            <button className="btn sm secondary" type="button" onClick={cancel}>Cancel</button>
+          </div>
         </div>
-      ) : desktop ? (
-        <button className="btn primary" type="button" disabled={busy} onClick={() => void start()}>
-          {busy ? 'Starting sign-in…' : 'Connect website account'}
-        </button>
       ) : (
-        <a className="btn primary" href={PORTAL} target="_blank" rel="noopener noreferrer">Open Friends on the web</a>
+        <div className="zf-connect">
+          <h2>Connect your Zero account</h2>
+          <p>If your browser is signed in to a different Zero account, switch there before you approve. Your Minecraft login won’t change.</p>
+          {desktop ? <button className="btn sm primary" type="button" disabled={busy} onClick={() => void start()}>
+            {busy ? 'Starting sign-in…' : 'Connect Zero account'}
+          </button> : <a className="btn sm primary" href={PORTAL} target="_blank" rel="noopener noreferrer">Open Friends on the web</a>}
+        </div>
       )}
-      {error && <p role="alert">{error}</p>}
-      {profile && <PurrlixFriendChat key={profile.handle} />}
+      {error && <p className="zf-error" role="alert">{error}</p>}
     </section>
   )
 }

@@ -137,8 +137,8 @@ pub fn open_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
 /// Account passwords must only be entered in the external system browser.
 #[tauri::command]
 pub fn open_zero_account_portal() -> Result<(), String> {
-    engine::open_external("https://zeroclient.bond/user")
-        .map_err(|_| "Couldn't open your browser. Open https://zeroclient.bond/user directly.".to_owned())
+    engine::open_external("https://zeroclient.bond/friends")
+        .map_err(|_| "Couldn't open your browser. Open https://zeroclient.bond/friends directly.".to_owned())
 }
 
 #[tauri::command]

@@ -438,6 +438,7 @@ pub struct ChatThread {
     friend_id: String,
     handle: String,
     display_name: Option<String>,
+    default_skin: Option<String>,
 }
 #[derive(Serialize, Deserialize)]
 pub struct ChatMessage {
