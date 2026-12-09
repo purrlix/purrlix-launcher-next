@@ -69,3 +69,11 @@
 .pw-shared-row { display:flex; justify-content:space-between; gap:.6rem; align-items:center; padding:.25rem 0; }
 .pw-shared-preview { position:absolute; pointer-events:none; z-index:2; inset:auto .8rem 3.5rem auto; width:min(31%,108px); height:auto; object-fit:contain; border:1px solid #557d7488; background:#172420; }
 .pw-catalog-preview { width:min(100%,112px); height:106px; object-fit:contain; image-rendering:pixelated; }
+
+/* Source and availability stay visible without relying on an item color. */
+.pw-category { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; justify-content:space-between; margin:0 0 13px; }
+.pw-category h3 { font-size:19px; margin:0; color:#eefbf8; }
+.pw-category p, .pw-empty-slot p { color:#b9d5db; margin:0; font-size:13px; }
+.pw-shelf-heading { margin:15px 0 9px; color:#d7eeea; font-size:13px; }
+.pw-local-section, .pw-empty-slot { border:1px solid #4a7f8670; border-radius:10px; background:#102634; padding:12px; margin-bottom:12px; }
+.pw-local-section .pw-row { align-self:stretch; }

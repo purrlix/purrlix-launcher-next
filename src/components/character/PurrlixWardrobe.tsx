@@ -35,6 +35,7 @@ const tabs: Section[] = [
 
 const localArtSlot = (slot: SharedWardrobeSlot): WardrobeSlot =>
   slot === 'face' ? 'head' : slot === 'hand' || slot === 'aura' ? 'body' : slot
+const hasBuiltInPreview = (item: CatalogCosmetic) => LOCAL_WARDROBE.some((entry) => entry.id === item.id && entry.slot === item.slot)
 const localSkinUrl = (url: string) => url === '/purrlix-steve.png' || url === '/purrlix-alex.png' || /^data:image\/png;base64,/i.test(url)
 
 export function PurrlixWardrobe({ on }: { on: boolean }) {
@@ -46,7 +47,7 @@ export function PurrlixWardrobe({ on }: { on: boolean }) {
 
 function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
   const id = account?.id ?? ''
-  const [tab, setTab] = useState('looks')
+  const [tab, setTab] = useState('cape')
   const [shared, setShared] = useState<CatalogCosmetic[] | null>(null)
   const [sharedError, setSharedError] = useState(false)
   const [worn, setWorn] = useState(() => readLocalLook(id))
@@ -56,7 +57,7 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
   const [skin, setSkin] = useState(() => selectedLocalLobbyLook(id))
   const [outfits, setOutfits] = useState(() => loadOutfits(id))
   const [library, setLibrary] = useState<TextureEntry[]>([])
-  const [, setCapeLibrary] = useState<TextureEntry[]>([])
+  const [capeLibrary, setCapeLibrary] = useState<TextureEntry[]>([])
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const [activeOutfit, setActiveOutfit] = useState('')
@@ -230,7 +231,7 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
   function tryOn(item: LocalItem | CatalogCosmetic) {
     setPreview(item)
     setFace(item.slot === 'cape' || item.slot === 'back' ? 'back' : 'front')
-    if (item.slot === 'emote') setEmoteRun((n) => n + 1)
+    if (item.slot === 'emote' && LOCAL_WARDROBE.some((entry) => entry.id === item.id)) setEmoteRun((n) => n + 1)
     setStatus('Previewing ' + item.name + '. Game render not verified.')
   }
 
@@ -269,10 +270,14 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
 
   const visible = shared ?? []
   const remoteItems = visible.filter(isRemoteModel)
-  const remote = remoteItems.find(item => item.id === (preview?.slot === 'back' ? preview.id : sync.snapshot?.equipped.back)) ?? null
-  const shown = (remote ? { back: remote.id } : {}) as LocalLook
-  const selectedPreview = visible.find(item => item.id === preview?.id)?.preview
+  const previewLocal = LOCAL_WARDROBE.find((item) => item.id === preview?.id && item.slot === tab)
+  const remote = remoteItems.find(item => item.id === (preview?.slot === 'back' ? preview.id : worn.back ? undefined : sync.snapshot?.equipped.back)) ?? null
+  const shown: LocalLook = { ...worn, ...(previewLocal ? { [previewLocal.slot]: previewLocal.id } : {}), ...(remote ? { back: remote.id } : {}) }
+  const selectedPreview = visible.find(item => item.id === preview?.id && item.slot === tab)?.preview
   const items = visible.filter((item) => item.slot === tab)
+  const localItems = LOCAL_WARDROBE.filter((item) => item.slot === tab && !items.some((sharedItem) => sharedItem.id === item.id))
+  const category = tabs.find((x) => x.key === tab)?.name
+  const dedicated = tab !== 'looks' && tab !== 'skin'
   const canSync = sync.state === 'ready' && !sync.busy
   return (
     <section className={'screen pw-screen' + (on ? ' on' : '')} id="s-skins">
@@ -293,7 +298,7 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
           <div className="pw-header">
             <p className="pw-kicker">ZERO LOCKER</p>
             <h2>Wardrobe</h2>
-            <p>Look through the shared Zero catalog and save your outfit to the same account you use on the website.</p>
+            <p>Browse the shared Zero catalog, try built-in items, or import your own cape. Shared selections are saved to your website account; built-in previews stay in the launcher.</p>
             {native && <section className="pw-shared-status" aria-label="Website wardrobe sync">
               <p className="pw-muted" role="status">
                 {sync.state === 'ready' && sync.snapshot ? 'Synced with @' + sync.snapshot.handle + '. Game render not verified.'
@@ -316,7 +321,27 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
             <p className="pw-muted" role="status">{!native ? 'Open the desktop launcher to load cosmetics.' : sharedError ? 'Zero catalog unavailable.' : shared === null ? 'Checking the Zero catalog…' : shared.length === 0 ? 'No shared cosmetics published yet.' : ''}</p>
           </div>
           <SectionBar sections={tabs} active={tab} onPick={chooseTab} />
-          <div role="tabpanel" aria-label={tabs.find((x) => x.key === tab)?.name} className="pw-content">
+          <div role="tabpanel" aria-label={category} className="pw-content">
+            {dedicated && <div className="pw-category">
+              <h3>{category}</h3>
+              <p>{items.length} shared{localItems.length > 0 ? ' · ' + localItems.length + ' built-in previews' : ''}</p>
+            </div>}
+            {tab === 'cape' && native && <section className="pw-shelf pw-local-section" aria-label="Your cape library">
+              <div className="pw-actions">
+                <button type="button" className="btn sm secondary" disabled={busy} onClick={() => void pickCape()}>Import cape PNG</button>
+                {localCapeFile(worn.cape) && <button type="button" className="btn sm secondary" onClick={() => { setPreview(null); const { cape: _cape, ...rest } = worn; keep(rest, 'Local cape removed.') }}>Remove local cape</button>}
+              </div>
+              <p className="pw-muted">Local imports are launcher previews, not Minecraft uploads.</p>
+              {capeLibrary.map((entry) => <div className="pw-row" key={entry.file}>
+                <span>{entry.name}</span>
+                <button type="button" className="btn sm secondary" aria-pressed={worn.cape === 'local-cape:' + entry.file} onClick={() => {
+                  const cape = 'local-cape:' + entry.file
+                  if (!localCapeFile(cape) || !validLocalCapePng(entry.data)) { setStatus('This cape file is invalid.'); return }
+                  setPreview(null); setFace('back'); keep({ ...worn, cape }, 'Local cape selected for the launcher.')
+                }}>Wear local cape</button>
+              </div>)}
+            </section>}
+            {items.length > 0 && <h4 className="pw-shelf-heading">Shared catalog</h4>}
             {items.length > 0 && <div className="pw-collection">
               {items.map((selected) => (
                 <article className="pw-item" key={selected.id} data-item-id={selected.id} aria-label={selected.name} data-equipped={sync.snapshot?.equipped[selected.slot] === selected.id}>
@@ -326,13 +351,13 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
                   <div className="pw-item-copy">
                     <div className="pw-item-tags">
                       <span className="pw-kicker">FREE</span>
-                      <span>{isRemoteModel(selected) ? 'Launcher model preview' : selected.preview ? 'Artwork preview' : 'Listing only'}</span>
+                      <span>{isRemoteModel(selected) || hasBuiltInPreview(selected) ? 'Launcher model preview' : selected.preview ? 'Artwork preview' : 'Listing only'}</span>
                       {sync.snapshot?.equipped[selected.slot] === selected.id && <span className="pw-item-equipped">Synced selection</span>}
                     </div>
                     <h3>{selected.name}</h3>
                     <p>{selected.description}</p>
                     <div className="pw-actions">
-                      {(isRemoteModel(selected) || selected.preview) && <button type="button" className="btn sm secondary" onClick={() => tryOn(selected)}>{isRemoteModel(selected) ? 'Preview model' : 'View artwork'}</button>}
+                      {(isRemoteModel(selected) || hasBuiltInPreview(selected) || selected.preview) && <button type="button" className="btn sm secondary" onClick={() => tryOn(selected)}>{isRemoteModel(selected) || hasBuiltInPreview(selected) ? 'Preview model' : 'View artwork'}</button>}
                       <button type="button" className="btn sm primary" disabled={!canSync || sharedError} onClick={() => equip(selected)}>{sync.snapshot?.equipped[selected.slot] === selected.id ? 'Remove synced selection' : 'Save selection'}</button>
                       {preview?.id === selected.id && <button type="button" className="btn sm secondary" onClick={() => { setPreview(null); setStatus('Preview cleared.') }}>Clear preview</button>}
                     </div>
@@ -340,6 +365,25 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
                 </article>
               ))}
             </div>}
+            {localItems.length > 0 && <>
+              <h4 className="pw-shelf-heading">Built-in launcher previews</h4>
+              <div className="pw-collection">
+                {localItems.map((item) => <article className="pw-item" key={item.id} data-item-id={item.id} aria-label={item.name}>
+                  <div className="pw-art"><WardrobeArt slot={item.slot} color={item.tint} itemId={item.id} /></div>
+                  <div className="pw-item-copy">
+                    <div className="pw-item-tags"><span className="pw-kicker">FREE</span><span>Launcher preview only</span></div>
+                    <h3>{item.name}</h3><p>{item.description}</p>
+                    <div className="pw-actions"><button className="btn sm secondary" type="button" onClick={() => {
+                      if (preview?.id === item.id && item.slot !== 'emote') { setPreview(null); setStatus('Preview cleared.') }
+                      else tryOn(item)
+                    }}>{item.slot === 'emote' ? 'Play preview' : preview?.id === item.id ? 'Clear preview' : 'Try on'}</button></div>
+                  </div>
+                </article>)}
+              </div>
+            </>}
+            {dedicated && !localItems.length && !items.length && <div className="pw-empty-slot"><p>
+              {native && shared === null && !sharedError ? 'Loading this category…' : sharedError ? 'The shared catalog is unavailable. Try again when it reconnects.' : 'No ' + category?.toLowerCase() + ' items are available in the catalog yet.'}
+            </p></div>}
             {tab === 'looks' && (
               <div className="pw-shelf">
                 <button type="button" className="btn sm primary" onClick={saveLook}>Save current look</button>

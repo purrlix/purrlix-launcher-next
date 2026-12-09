@@ -95,7 +95,7 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face, remote 
   useEffect(() => {
     const view = engine.current
     if (!ready || lost || !view) return
-    return mountLocalCosmetics(view, worn, setWing, remote)
+    return mountLocalCosmetics(view, worn, setWing, remote, true)
   }, [lost, ready, worn.head, worn.body, worn.back, worn.pet, worn.cape, remote])
 
   useEffect(() => {
@@ -138,7 +138,7 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face, remote 
       {wing === 'failed' && visible && !lost && <span className="pw-wing-notice" role="status">Wing model did not load.</span>}
       {(!visible || lost) && <div className={'pw-flat' + (playing ? ' pw-flat-emote' : '')}>
         <FlatFigure url={skin} slim={slim} />
-        {remote === undefined && <PurrlixFlatCosmetics worn={worn} />}
+        <PurrlixFlatCosmetics worn={remote ? { ...worn, back: undefined } : worn} />
       </div>}
     </div>
   )

@@ -248,7 +248,7 @@ function ImportStep() {
   return (
     <>
       <h3>{t('Перенесём сборки')}</h3>
-      <div className="sub">{movable ? t('Сборки Prism и Modrinth App переедут в Millida целиком — с мирами и настройками') : t('Оригиналы останутся на месте')}</div>
+      <div className="sub">{movable ? t('Сборки Prism и Modrinth App будут скопированы вместе с мирами и настройками') : t('Оригиналы останутся на месте')}</div>
       {movable ? <MovePanel /> : null}
       <div className="onb-scroll">
         {failed ? (

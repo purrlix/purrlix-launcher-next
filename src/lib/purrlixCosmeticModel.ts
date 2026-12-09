@@ -240,19 +240,27 @@ function disposeWing(group: Group, disposeGeometry: boolean) {
 export function mountLocalCosmetics(
   view: SkinViewEngine, worn: LocalLook, onWing?: (value: 'loading' | 'ready' | 'failed' | 'none') => void,
   remote?: RemoteCosmetic | null,
+  includeBuiltIn = false,
 ): () => void {
-  const { items, materials } = localCosmeticPieces(remote === undefined ? worn : {})
+  const { items, materials } = localCosmeticPieces(includeBuiltIn || remote === undefined ? worn : {})
+  const bundled = includeBuiltIn && !remote
+    ? worn.back === ZERO_ANGEL_ID ? '/zero/wardrobe/angel-wings.glb'
+      : worn.back === ZERO_ROBO_ID ? '/zero/wardrobe/robo-wings.glb' : null
+    : null
   const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   for (const { group, anchor, animate } of items) view.attachCosmetic(anchor, group, reduce ? undefined : animate)
   let live = true
   let imported: Group | undefined
-  onWing?.(remote ? 'loading' : 'none')
-  if (remote) void import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
+  onWing?.(remote || bundled ? 'loading' : 'none')
+  if (remote || bundled) void import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
     if (!live) return
-    const bytes = await zeroCosmeticsModel(remote.model, remote.sha256)
-    if (!live) return
-    verifyZeroGlb(bytes)
-    const { scene } = await new GLTFLoader().parseAsync(bytes, '')
+    const loader = new GLTFLoader()
+    const { scene } = remote ? await (async () => {
+      const bytes = await zeroCosmeticsModel(remote.model, remote.sha256)
+      verifyZeroGlb(bytes)
+      return loader.parseAsync(bytes, '')
+    })() : await loader.loadAsync(bundled!)
+
     if (!live) { disposeWing(scene, true); return }
     if (worn.back === ZERO_ROBO_ID) scene.traverse((child) => {
       if (!(child instanceof Mesh)) return

@@ -212,7 +212,7 @@ export function ImportModal({ localOnly = false }: { localOnly?: boolean }) {
                 <span className="mod-mini">
                   <Icon id="i-download" />
                 </span>
-                <b>{t('Перенести в Millida целиком')}</b>
+                <b>{t('Импортировать сборки целиком')}</b>
                 <span className="pill" style={{ marginRight: '6px' }}>
                   Prism · Modrinth App
                 </span>
