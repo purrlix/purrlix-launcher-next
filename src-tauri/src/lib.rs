@@ -9,6 +9,7 @@ mod autostart_mac;
 mod discord;
 mod secrets;
 mod commands;
+mod zero_catalog;
 pub mod tray;
 mod background;
 mod notify;
@@ -414,6 +415,18 @@ pub fn run() {
             commands::profiles::pack_buy_url,
             commands::profiles::cf_install_modpack,
             commands::system::open_url,
+            commands::system::open_zero_account_portal,
+            commands::zero_account::zero_account_start,
+            commands::zero_account::zero_account_open_activation,
+            commands::zero_account::zero_account_cancel,
+            commands::zero_account::zero_account_status,
+            commands::zero_account::zero_account_poll,
+            commands::zero_account::zero_account_logout,
+            commands::zero_account::zero_wardrobe_me,
+            commands::zero_account::zero_wardrobe_equip,
+            commands::zero_account::purrlix_chat_threads,
+            commands::zero_account::purrlix_chat_read,
+            commands::zero_account::purrlix_chat_send,
             commands::launch::cancel_launch,
             commands::launch::stop_game,
             commands::launch::running_games,
@@ -639,6 +652,8 @@ pub fn run() {
             commands::accounts::set_local_skin,
             commands::accounts::skin_diagnose,
             commands::accounts::list_textures,
+            zero_catalog::zero_cosmetics_catalog,
+            zero_catalog::zero_cosmetics_model,
             commands::accounts::save_texture,
             commands::accounts::fetch_texture,
             commands::accounts::export_png,

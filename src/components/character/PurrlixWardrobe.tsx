@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { LOCAL_WARDROBE, PURRLIX_CAPE_ID, capeIdOf, localCapeFile, parseLocalLook, takeWardrobeSelection, readLocalLook, toggleLocalItem, writeLocalLook, type LocalItem, type LocalLook } from '../../lib/purrlixWardrobe'
+import { LOCAL_WARDROBE, capeIdOf, localCapeFile, parseLocalLook, takeWardrobeSelection, readLocalLook, writeLocalLook, type LocalItem, type LocalLook, type WardrobeSlot } from '../../lib/purrlixWardrobe'
 import { localLobbyModel, saveLobbySkin, selectedLocalLobbyLook, selectLobbyModel } from '../../lib/lobbySkin'
 import { toPngBase64 } from '../../lib/localLook'
 import { detectSlimFromUrl } from '../../lib/skinArms'
@@ -7,13 +7,16 @@ import { useAccounts, type Account } from '../../state/accounts'
 import { ensureMsAuth } from '../../state/msLogin'
 import { SKINS_IMPORT_EVENT, SKINS_TAKE_OFF_EVENT, SKINS_UPLOAD_EVENT, useTopBar } from '../../state/topbar'
 import { addOutfit, loadOutfits, removeOutfit, saveOutfits, type Outfit } from '../../state/outfits'
-import { listTextures, msUploadSkin, pickTexture, saveTexture, setLocalSkin, type TextureEntry } from '../../ipc/commands'
+import { listTextures, msUploadSkin, pickTexture, saveTexture, setLocalSkin, type TextureEntry, zeroCosmeticsCatalog } from '../../ipc/commands'
 import { hasTauri } from '../../ipc/tauri'
 import { PixelField } from '../lobby/PixelField'
 import { SectionBar, type Section } from './Sections'
 import { PurrlixWardrobeStage } from './PurrlixWardrobeStage'
 import { WardrobeArt } from './PurrlixWardrobeArt'
 import { validLocalCapePng } from '../../lib/purrlixCosmeticModel'
+import { isRemoteModel, resolveZeroCatalog, SHARED_SLOTS, type CatalogCosmetic, type SharedWardrobeSlot } from '../../lib/zeroCatalog'
+import { useWardrobeSync } from '../../lib/wardrobeSync'
+import { useUi } from '../../state/ui'
 import '../../styles/pixel/purrlix-wardrobe.css'
 
 const tabs: Section[] = [
@@ -21,12 +24,17 @@ const tabs: Section[] = [
   { key: 'skin', name: 'Skins', icon: 'ws-skin' },
   { key: 'cape', name: 'Capes', icon: 'ws-cape' },
   { key: 'head', name: 'Head', icon: 'ws-head' },
+  { key: 'face', name: 'Face', icon: 'ws-head' },
   { key: 'body', name: 'Body', icon: 'ws-body' },
   { key: 'back', name: 'Back', icon: 'ws-back' },
   { key: 'pet', name: 'Pets', icon: 'ws-pet' },
+  { key: 'hand', name: 'Hand', icon: 'ws-body' },
+  { key: 'aura', name: 'Aura', icon: 'ws-looks' },
   { key: 'emote', name: 'Emotes', icon: 'ws-emote' },
 ]
 
+const localArtSlot = (slot: SharedWardrobeSlot): WardrobeSlot =>
+  slot === 'face' ? 'head' : slot === 'hand' || slot === 'aura' ? 'body' : slot
 const localSkinUrl = (url: string) => url === '/purrlix-steve.png' || url === '/purrlix-alex.png' || /^data:image\/png;base64,/i.test(url)
 
 export function PurrlixWardrobe({ on }: { on: boolean }) {
@@ -39,20 +47,23 @@ export function PurrlixWardrobe({ on }: { on: boolean }) {
 function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
   const id = account?.id ?? ''
   const [tab, setTab] = useState('looks')
+  const [shared, setShared] = useState<CatalogCosmetic[] | null>(null)
+  const [sharedError, setSharedError] = useState(false)
   const [worn, setWorn] = useState(() => readLocalLook(id))
-  const [preview, setPreview] = useState<LocalItem | null>(null)
+  const [preview, setPreview] = useState<LocalItem | CatalogCosmetic | null>(null)
   const [face, setFace] = useState<'front' | 'back'>('front')
   const [emoteRun, setEmoteRun] = useState(0)
   const [skin, setSkin] = useState(() => selectedLocalLobbyLook(id))
   const [outfits, setOutfits] = useState(() => loadOutfits(id))
   const [library, setLibrary] = useState<TextureEntry[]>([])
-  const [capeLibrary, setCapeLibrary] = useState<TextureEntry[]>([])
+  const [, setCapeLibrary] = useState<TextureEntry[]>([])
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
   const [activeOutfit, setActiveOutfit] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const alive = useRef(false)
   const native = hasTauri()
+  const sync = useWardrobeSync(on && native)
 
   useEffect(() => {
     alive.current = true
@@ -78,6 +89,24 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
     setStatus(item ? 'Previewing ' + item.name + '.' : '')
     setFace(slot === 'cape' || slot === 'back' ? 'back' : 'front')
   }, [on])
+
+  useEffect(() => {
+    if (!on || !native) return
+    let active = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const poll = async () => {
+      try {
+        const items = resolveZeroCatalog(await zeroCosmeticsCatalog())
+        if (active) { setShared(items); setSharedError(false) }
+      } catch {
+        if (active) setSharedError(true)
+      } finally {
+        if (active) timer = setTimeout(() => { void poll() }, 60_000)
+      }
+    }
+    void poll()
+    return () => { active = false; clearTimeout(timer) }
+  }, [native, on])
 
   function chooseTab(key: string) {
     setTab(key)
@@ -181,7 +210,7 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
 
   useEffect(() => {
     const upload = () => { if (tab === 'cape' && native) void pickCape(); else void pickPng() }
-    const remove = () => { setPreview(null); keep({}, 'All launcher accessories removed.'); setFace('front') }
+    const remove = () => { setPreview(null); keep({}, 'Local launcher accessories removed. Shared selections are managed separately.'); setFace('front') }
     window.addEventListener(SKINS_IMPORT_EVENT, upload)
     window.addEventListener(SKINS_UPLOAD_EVENT, upload)
     window.addEventListener(SKINS_TAKE_OFF_EVENT, remove)
@@ -198,19 +227,18 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
     return () => useTopBar.getState().setSkinsWorn(false)
   }, [canRemove])
 
-  function tryOn(item: LocalItem) {
+  function tryOn(item: LocalItem | CatalogCosmetic) {
     setPreview(item)
     setFace(item.slot === 'cape' || item.slot === 'back' ? 'back' : 'front')
     if (item.slot === 'emote') setEmoteRun((n) => n + 1)
-    setStatus(item.slot === 'emote' ? 'Playing Star Salute in the launcher preview.' : 'Previewing ' + item.name + '.')
+    setStatus('Previewing ' + item.name + '. Game render not verified.')
   }
 
-  function equip(item: LocalItem) {
-    const already = worn[item.slot] === item.id
+  function equip(item: CatalogCosmetic) {
+    if (!shared?.some(row => row.id === item.id)) return
     setPreview(null)
-    setFace(!already && (item.slot === 'cape' || item.slot === 'back') ? 'back' : 'front')
-    keep(toggleLocalItem(worn, item), already ? item.name + ' removed.' : item.name + (item.slot === 'emote' ? ' equipped for the launcher lobby.' : ' equipped on your launcher character.'))
-    if (!already && item.slot === 'emote') setEmoteRun((n) => n + 1)
+    if (item.slot === 'back' || item.slot === 'cape') setFace('back')
+    void sync.equip(item.slot, sync.snapshot?.equipped[item.slot] === item.id ? null : item.id)
   }
 
   function rememberOutfit(next: Outfit[]) { setOutfits(next); saveOutfits(id, next) }
@@ -239,66 +267,73 @@ function AccountWardrobe({ account, on }: { account?: Account; on: boolean }) {
     setFace(next.cape ? 'back' : 'front')
   }
 
-  const shown = preview ? { ...worn, [preview.slot]: preview.id } : worn
-  const items = LOCAL_WARDROBE.filter((item) => item.slot === tab)
-  const readyCapes = capeLibrary.filter((entry) => localCapeFile('local-cape:' + entry.file) && validLocalCapePng(entry.data))
+  const visible = shared ?? []
+  const remoteItems = visible.filter(isRemoteModel)
+  const remote = remoteItems.find(item => item.id === (preview?.slot === 'back' ? preview.id : sync.snapshot?.equipped.back)) ?? null
+  const shown = (remote ? { back: remote.id } : {}) as LocalLook
+  const selectedPreview = visible.find(item => item.id === preview?.id)?.preview
+  const items = visible.filter((item) => item.slot === tab)
+  const canSync = sync.state === 'ready' && !sync.busy
   return (
     <section className={'screen pw-screen' + (on ? ' on' : '')} id="s-skins">
       <div className="pw-layout">
         <aside className="pw-stage" aria-label="Character preview">
           <div className="pw-stage-pixels" aria-hidden="true"><PixelField on={on} /></div>
           <div className="pw-stage-title"><span className="pw-dot" /> Stage <span>{account?.nick ?? 'Guest'}</span></div>
-          <PurrlixWardrobeStage skin={skin.skin} slim={skin.slim} worn={shown} emoteRun={emoteRun} face={face} />
+          <PurrlixWardrobeStage skin={skin.skin} slim={skin.slim} worn={shown} emoteRun={emoteRun} face={face} remote={remote} />
           <div className="pw-stage-footer">
             <div className="pw-worn" aria-label="Equipped accessories">
-              {LOCAL_WARDROBE.filter((i) => worn[i.slot] === i.id).map((i) => <button type="button" key={i.id} onClick={() => chooseTab(i.slot)} title={i.name} aria-label={i.name}><WardrobeArt slot={i.slot} color={i.tint} itemId={i.id} /></button>)}
+              {visible.filter((i) => sync.snapshot?.equipped[i.slot] === i.id).map((i) => <button type="button" key={i.id} onClick={() => chooseTab(i.slot)} title={i.name} aria-label={i.name}><WardrobeArt slot={localArtSlot(i.slot)} color={i.tint} itemId={i.id} /></button>)}
             </div>
             <button className="btn sm secondary" type="button" onClick={() => setFace(face === 'front' ? 'back' : 'front')}>{face === 'front' ? 'Show back' : 'Show front'}</button>
           </div>
+          {selectedPreview && <img className="pw-shared-preview" src={selectedPreview} width={108} height={108} alt={preview?.name + ' artwork'} referrerPolicy="no-referrer" />}
         </aside>
         <main className="pw-panel">
           <div className="pw-header">
             <p className="pw-kicker">ZERO LOCKER</p>
             <h2>Wardrobe</h2>
-            <p>Equip items here for the launcher lobby. Angel Wings and Robo Wings do not change your Minecraft mod.</p>
+            <p>Look through the shared Zero catalog and save your outfit to the same account you use on the website.</p>
+            {native && <section className="pw-shared-status" aria-label="Website wardrobe sync">
+              <p className="pw-muted" role="status">
+                {sync.state === 'ready' && sync.snapshot ? 'Synced with @' + sync.snapshot.handle + '. Game render not verified.'
+                  : sync.state === 'signed-out' ? 'Link your website account to save a shared outfit.'
+                  : sync.state === 'unavailable' ? 'Website sync unavailable. Changes are disabled until it reconnects.'
+                  : 'Checking website wardrobe…'}
+              </p>
+              {sync.state === 'signed-out' && <button className="btn sm secondary" type="button" onClick={() => useUi.getState().setScreen('friends')}>Link website account in Friends</button>}
+              {sync.state !== 'signed-out' && <button className="btn sm secondary" type="button" disabled={sync.busy} onClick={() => void sync.refresh()}>Refresh website outfit</button>}
+              {sync.notice && <p className="pw-muted" role="status">{sync.notice}</p>}
+              {SHARED_SLOTS.map((slot: SharedWardrobeSlot) => {
+                const selected = sync.snapshot?.equipped[slot]
+                if (!selected) return null
+                return <div className="pw-shared-row" key={slot}>
+                  <span>{slot}: {visible.find(item => item.id === selected)?.name ?? 'Unlisted Zero item'}</span>
+                  <button className="btn sm secondary" type="button" disabled={!canSync} onClick={() => void sync.equip(slot, null)} aria-label={'Clear shared ' + slot}>Clear</button>
+                </div>
+              })}
+            </section>}
+            <p className="pw-muted" role="status">{!native ? 'Open the desktop launcher to load cosmetics.' : sharedError ? 'Zero catalog unavailable.' : shared === null ? 'Checking the Zero catalog…' : shared.length === 0 ? 'No shared cosmetics published yet.' : ''}</p>
           </div>
           <SectionBar sections={tabs} active={tab} onPick={chooseTab} />
           <div role="tabpanel" aria-label={tabs.find((x) => x.key === tab)?.name} className="pw-content">
-            {tab === 'cape' && <div className="pw-shelf">
-              <div className="pw-actions">
-                <button type="button" className="btn sm primary" disabled={busy || !native} onClick={() => { void pickCape() }}>Import cape PNG</button>
-              </div>
-              <p className="pw-muted">{native ? 'Custom capes stay on this device and appear in the launcher lobby. They are not applied to your Minecraft account or Splash Fix client.' : 'Open the desktop launcher to import a cape.'}</p>
-              {readyCapes.map((entry) => {
-                const cape = 'local-cape:' + entry.file
-                const selected = worn.cape === cape
-                return <div className="pw-row" key={entry.file}>
-                  <span className="pw-cape-entry"><img src={entry.data} alt="" />{entry.name}</span>
-                  <button type="button" className={'btn sm ' + (selected ? 'secondary' : 'primary')} onClick={() => {
-                    setPreview(null)
-                    setFace('back')
-                    keep({ ...worn, cape: selected ? undefined : cape }, selected ? 'Custom cape removed.' : 'Custom cape equipped in the launcher.')
-                  }}>{selected ? 'Remove' : 'Equip'}</button>
-                </div>
-              })}
-            </div>}
             {items.length > 0 && <div className="pw-collection">
               {items.map((selected) => (
-                <article className="pw-item" key={selected.id} data-item-id={selected.id} aria-label={selected.name} data-equipped={worn[selected.slot] === selected.id}>
+                <article className="pw-item" key={selected.id} data-item-id={selected.id} aria-label={selected.name} data-equipped={sync.snapshot?.equipped[selected.slot] === selected.id}>
                   <div className="pw-art">
-                    {selected.id === PURRLIX_CAPE_ID ? <span className="pw-cape-art" aria-label="Rose Pixel Cape" /> : <WardrobeArt slot={selected.slot} color={selected.tint} itemId={selected.id} />}
+                    {selected.preview ? <img className="pw-catalog-preview" src={selected.preview} width={112} height={106} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <WardrobeArt slot={localArtSlot(selected.slot)} color={selected.tint} itemId={selected.id} />}
                   </div>
                   <div className="pw-item-copy">
                     <div className="pw-item-tags">
                       <span className="pw-kicker">FREE</span>
-                      <span>Launcher only</span>
-                      {worn[selected.slot] === selected.id && <span className="pw-item-equipped">Equipped</span>}
+                      <span>{isRemoteModel(selected) ? 'Launcher model preview' : selected.preview ? 'Artwork preview' : 'Listing only'}</span>
+                      {sync.snapshot?.equipped[selected.slot] === selected.id && <span className="pw-item-equipped">Synced selection</span>}
                     </div>
                     <h3>{selected.name}</h3>
                     <p>{selected.description}</p>
                     <div className="pw-actions">
-                      <button type="button" className="btn sm secondary" onClick={() => tryOn(selected)}>{selected.slot === 'emote' ? 'Play emote' : 'Preview'}</button>
-                      <button type="button" className="btn sm primary" onClick={() => equip(selected)}>{worn[selected.slot] === selected.id ? 'Remove' : 'Equip'}</button>
+                      {(isRemoteModel(selected) || selected.preview) && <button type="button" className="btn sm secondary" onClick={() => tryOn(selected)}>{isRemoteModel(selected) ? 'Preview model' : 'View artwork'}</button>}
+                      <button type="button" className="btn sm primary" disabled={!canSync || sharedError} onClick={() => equip(selected)}>{sync.snapshot?.equipped[selected.slot] === selected.id ? 'Remove synced selection' : 'Save selection'}</button>
                       {preview?.id === selected.id && <button type="button" className="btn sm secondary" onClick={() => { setPreview(null); setStatus('Preview cleared.') }}>Clear preview</button>}
                     </div>
                   </div>

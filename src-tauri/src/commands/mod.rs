@@ -5,6 +5,7 @@ pub mod launch;
 pub mod accounts;
 pub mod hosting;
 pub mod system;
+pub mod zero_account;
 pub mod overlay;
 pub mod milli;
 pub mod party_voice;

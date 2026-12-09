@@ -409,7 +409,7 @@ pub async fn import_private_client_jar(app: AppHandle) -> Result<Profile, String
     use std::io::Read;
     use std::sync::atomic::{AtomicU64, Ordering};
     static SEQ: AtomicU64 = AtomicU64::new(0);
-    let Some(picked) = pick_file(dialog().add_filter("Purrlix client JAR", &["jar"])
+    let Some(picked) = pick_file(dialog().add_filter("Zero Client JAR", &["jar"])
         .set_title("Choose the 0.2.55 Splash Fix JAR")).await else {
         return Err("Cancelled".into());
     };

@@ -34,7 +34,7 @@
 .pw-header h2 { color: #f2fffc; margin: 3px 0 5px; font-size: 26px; }
 .pw-header p, .pw-item p, .pw-muted { color: #b9d5db; margin: 0; }
 .pw-kicker { color: #9bf0d7 !important; font-size: 10px; letter-spacing: 1.2px; font-weight: 800; }
-.pw-panel .ch-secs { flex-wrap: wrap; gap: 4px; }
+.pw-panel .ch-secs { flex: none; flex-wrap: wrap; gap: 4px; }
 .pw-panel .ch-slot { min-width: 49px; }
 .pw-content { padding-top: 5px; min-height: 140px; }
 .pw-collection { display: grid; gap: 10px; }
@@ -62,3 +62,10 @@
 
 .pw-flat-back:is([data-item-id="zero-angel-wings"], [data-item-id="zero-robo-wings"]) { width: 88%; right: -38%; }
 .pw-wing-notice { position: absolute; bottom: 10px; left: 12px; padding: 5px 8px; background: #102433; color: #effffc; }
+
+/* Website selection is separate from launcher-only local cosmetics. */
+.pw-shared-status { margin:.75rem 0; padding:.55rem .7rem; border:1px solid #557d7488; }
+.pw-shared-status .pw-muted { margin:.25rem 0 .55rem; }
+.pw-shared-row { display:flex; justify-content:space-between; gap:.6rem; align-items:center; padding:.25rem 0; }
+.pw-shared-preview { position:absolute; pointer-events:none; z-index:2; inset:auto .8rem 3.5rem auto; width:min(31%,108px); height:auto; object-fit:contain; border:1px solid #557d7488; background:#172420; }
+.pw-catalog-preview { width:min(100%,112px); height:106px; object-fit:contain; image-rendering:pixelated; }

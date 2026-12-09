@@ -229,7 +229,7 @@ export function AccountAddModal() {
               onSafety={() => setSafety(true)}
             />
           ) : (
-            <AccountChoice track="account_add" onPick={setKind} />
+            <AccountChoice track="account_add" onPick={setKind} onZeroLinked={close} />
           )}
         </div>
 

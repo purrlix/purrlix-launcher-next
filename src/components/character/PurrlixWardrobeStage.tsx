@@ -1,3 +1,4 @@
+import type { RemoteCosmetic } from '../../lib/zeroCatalog'
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { FlatFigure } from './FlatFigure'
@@ -7,8 +8,8 @@ import { loadWardrobeCape, mountLocalCosmetics } from '../../lib/purrlixCosmetic
 import { loadMine3d, type Mine3dModule } from '../../lib/mine3d'
 import type { SkinViewEngine } from '../../vendor/mine3d'
 
-export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face }: {
-  skin: string; slim: boolean; worn: LocalLook; emoteRun: number; face: 'front' | 'back'
+export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face, remote }: {
+  skin: string; slim: boolean; worn: LocalLook; emoteRun: number; face: 'front' | 'back'; remote?: RemoteCosmetic | null
 }) {
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -94,8 +95,8 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face }: {
   useEffect(() => {
     const view = engine.current
     if (!ready || lost || !view) return
-    return mountLocalCosmetics(view, worn, setWing)
-  }, [lost, ready, worn.head, worn.body, worn.back, worn.pet, worn.cape])
+    return mountLocalCosmetics(view, worn, setWing, remote)
+  }, [lost, ready, worn.head, worn.body, worn.back, worn.pet, worn.cape, remote])
 
   useEffect(() => {
     yaw.current = face === 'back' ? Math.PI + .2 : .2
@@ -137,7 +138,7 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face }: {
       {wing === 'failed' && visible && !lost && <span className="pw-wing-notice" role="status">Wing model did not load.</span>}
       {(!visible || lost) && <div className={'pw-flat' + (playing ? ' pw-flat-emote' : '')}>
         <FlatFigure url={skin} slim={slim} />
-        <PurrlixFlatCosmetics worn={worn} />
+        {remote === undefined && <PurrlixFlatCosmetics worn={worn} />}
       </div>}
     </div>
   )

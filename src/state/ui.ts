@@ -142,7 +142,7 @@ export const useUi = create<UiState>((set, get) => ({
   // притушен — нажатие видно сразу). Кода ещё нет — переключаем сразу: вместо пустого ожидания
   // человек видит скелетон, пока чанк грузится.
   setScreen: (s) => {
-    if (['premium', 'plus', 'rubies', 'hosting', 'servers', 'friends', 'chat', 'top', 'pvp'].includes(s)) return
+    if (['premium', 'plus', 'rubies', 'hosting', 'servers', 'chat', 'top', 'pvp'].includes(s)) return
     screenClicked(s, get().screen)
     if (!screenReady(s)) return set({ screen: s, navPending: false })
     set({ navPending: true })

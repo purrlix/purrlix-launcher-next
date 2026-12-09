@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect } from 'react'
 import { bisectTakesCrash } from './state/bisect'
 import { SvgSprite } from './components/SvgSprite'
 import { PurrlixHeaderAccount } from './components/PurrlixHeaderAccount'
+import { ZeroFriendsPortal } from './screens/ZeroFriendsPortal'
 import { Titlebar } from './components/Titlebar'
 import './styles/pixel/zero-shell.css'
 import { HubTopTabs, Sidebar } from './components/Sidebar'
@@ -1131,6 +1132,7 @@ export function App() {
                 <button className={'btn sm ' + (screen === 'skins' ? 'primary' : 'secondary')} aria-current={screen === 'skins' ? 'page' : undefined} type="button" onClick={() => onNav('skins')}>Cosmetics</button>
                 <button className={'btn sm ' + (screen === 'hud' ? 'primary' : 'secondary')} aria-current={screen === 'hud' ? 'page' : undefined} type="button" onClick={() => onNav('hud')}>Client</button>
                 <button className={'btn sm ' + (screen === 'myservers' ? 'primary' : 'secondary')} aria-current={screen === 'myservers' ? 'page' : undefined} type="button" onClick={() => onNav('myservers')}>Servers</button>
+                <button className={'btn sm ' + (screen === 'friends' ? 'primary' : 'secondary')} aria-current={screen === 'friends' ? 'page' : undefined} type="button" onClick={() => onNav('friends')}>Friends</button>
                 <span style={{ flex: 1 }} />
                 <PurrlixHeaderAccount openSettings={() => onNav('settings')} settingsOpen={screen === 'settings'} />
               </header>
@@ -1207,9 +1209,9 @@ export function App() {
                   <Rubies on />
                 </Guard>
               )}
-              {CLOUD_SERVICES && screen === 'friends' && (
-                <Guard what="Друзья">
-                  <Friends on />
+              {screen === 'friends' && (
+                <Guard what="Friends">
+                  {CLOUD_SERVICES ? <Friends on /> : <ZeroFriendsPortal />}
                 </Guard>
               )}
               {screen === 'top' && (

@@ -25,7 +25,7 @@ function compatibleLoaderVersion(version: string | null | undefined, min: string
 }
 
 async function setup({ minecraft, fabricLoader }: Bundle) {
-  if (!hasTauri()) throw new Error('Purrlix Client setup requires the desktop launcher.')
+  if (!hasTauri()) throw new Error('Zero Client setup requires the desktop launcher.')
   await useProfiles.getState().refresh()
   const state = useProfiles.getState()
   const existing = state.profiles.find((p) =>
@@ -48,7 +48,7 @@ export function setupPurrlixClient(version = PURRLIX_HUD_VERSION) {
   if (!bundle) return Promise.reject(new Error('No verified Purrlix HUD build exists for Minecraft ' + version + '.'))
   if (pending) return pending.version === version
     ? pending.promise
-    : Promise.reject(new Error('Another Purrlix Client build is being set up.'))
+    : Promise.reject(new Error('Another Zero Client build is being set up.'))
   const promise = setup(bundle).finally(() => { pending = undefined })
   pending = { version, promise }
   return promise

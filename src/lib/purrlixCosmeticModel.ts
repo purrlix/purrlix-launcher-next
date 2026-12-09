@@ -1,3 +1,5 @@
+import { zeroCosmeticsModel } from '../ipc/commands'
+import { verifyZeroGlb, type RemoteCosmetic } from './zeroCatalog'
 import { BoxGeometry, ExtrudeGeometry, Group, Material, Mesh, MeshLambertMaterial, MeshStandardMaterial, Shape, Texture } from 'three'
 import type { CosmeticAnchorName, SkinViewEngine } from '../vendor/mine3d'
 import { listTextures } from '../ipc/commands'
@@ -143,7 +145,7 @@ export function localCosmeticPieces(worn: LocalLook) {
     })
     let t=0
     items[items.length - 1].animate=(dt)=>{t+=Math.min(.05,dt);jets.forEach((jet,i)=>{jet.scale.y=.86+.37*Math.sin(t*13+i)})}
-  } else if (worn.back && !importedWingUrl(worn.back)) {
+  } else if (worn.back && worn.back !== ZERO_ANGEL_ID && worn.back !== ZERO_ROBO_ID) {
     const g = group('back', 'body')
     // Offset clears the vanilla cape layer when both previews are equipped.
     const z = worn.cape ? -5.1 : -4
@@ -212,11 +214,6 @@ export function localCosmeticPieces(worn: LocalLook) {
   return { items, materials }
 }
 
-export function importedWingUrl(id: string | undefined) {
-  return id === ZERO_ANGEL_ID ? '/zero/wardrobe/angel-wings.glb' :
-    id === ZERO_ROBO_ID ? '/zero/wardrobe/robo-wings.glb' : undefined
-}
-
 function disposeWing(group: Group, disposeGeometry: boolean) {
   const materials = new Set<Material>()
   const textures = new Set<Texture>()
@@ -242,17 +239,20 @@ function disposeWing(group: Group, disposeGeometry: boolean) {
 // The scene owns attached geometry; a late, uncancelled load owns its own cleanup.
 export function mountLocalCosmetics(
   view: SkinViewEngine, worn: LocalLook, onWing?: (value: 'loading' | 'ready' | 'failed' | 'none') => void,
+  remote?: RemoteCosmetic | null,
 ): () => void {
-  const { items, materials } = localCosmeticPieces(worn)
+  const { items, materials } = localCosmeticPieces(remote === undefined ? worn : {})
   const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   for (const { group, anchor, animate } of items) view.attachCosmetic(anchor, group, reduce ? undefined : animate)
   let live = true
   let imported: Group | undefined
-  const url = importedWingUrl(worn.back)
-  onWing?.(url ? 'loading' : 'none')
-  if (url) void import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
+  onWing?.(remote ? 'loading' : 'none')
+  if (remote) void import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
     if (!live) return
-    const { scene } = await new GLTFLoader().loadAsync(url)
+    const bytes = await zeroCosmeticsModel(remote.model, remote.sha256)
+    if (!live) return
+    verifyZeroGlb(bytes)
+    const { scene } = await new GLTFLoader().parseAsync(bytes, '')
     if (!live) { disposeWing(scene, true); return }
     if (worn.back === ZERO_ROBO_ID) scene.traverse((child) => {
       if (!(child instanceof Mesh)) return

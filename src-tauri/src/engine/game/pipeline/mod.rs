@@ -749,7 +749,15 @@ pub(crate) async fn launch(app: AppHandle, ask: LaunchAsk, perf: LaunchPerf) -> 
     };
     check_cancel()?;
     let party = mod_token.as_ref().and_then(|_| crate::engine::party_voice::bound_party());
-    let env = game_env(mod_token.as_deref(), party.as_deref(), game_telemetry_enabled());
+    let mut env = game_env(mod_token.as_deref(), party.as_deref(), game_telemetry_enabled());
+    // Only this launch sees its Zero cape image. Never forward account credentials.
+    if purrlix_mutable_profile && loader_id == "fabric" && game_version == "1.21.11" {
+        if let Ok(Some(png)) = tokio::time::timeout(std::time::Duration::from_millis(2500),
+            crate::commands::zero_account::cape_for_game()).await {
+            env.push(("ZERO_CLIENT_CAPE_PNG", png));
+        }
+    }
+    check_cancel()?;
     // ── Start, then Watch (launch.rs) ───────────────────────────────────────────────────────
     start_game(
         app,

@@ -1,2 +1,16 @@
 /* Kept separate from local profile identifiers and stored user preferences. */
 .app .topbar.zero-navigation { background:#091a28; border-color:#375a67; }
+.purrlix-friends { padding:26px; max-width:1030px; }
+.purrlix-friend-chat { margin-top:23px; padding:21px; border:1px solid #446e7c63; border-radius:14px; background:#102433; color:#ecf8fa; }
+.purrlix-friend-chat h2 { margin:0 0 14px; color:#9de5d5; }
+.purrlix-chat-layout { display:grid; grid-template-columns:minmax(128px, .32fr) 1fr; gap:16px; }
+.purrlix-chat-threads { display:flex; flex-direction:column; gap:6px; max-height:350px; overflow:auto; }
+.purrlix-chat-threads .btn { text-overflow:ellipsis; overflow:hidden; }
+.purrlix-chat-layout .btn.primary { background:#5fe0b0; color:#0e2a28; }
+.purrlix-chat-log { min-height:164px; max-height:300px; overflow:auto; display:flex; flex-direction:column; gap:7px; padding:10px; border:1px solid #446e7c62; border-radius:8px; background:#091a28; }
+.purrlix-chat-log > div { align-self:flex-start; min-width:114px; max-width:87%; padding:6px 10px; border-radius:8px; background:#183340; }
+.purrlix-chat-log > div.mine { align-self:flex-end; background:#23534f; }
+.purrlix-chat-log p { margin:0; overflow-wrap:anywhere; }
+.purrlix-chat-log small { color:#c6e0e4; font-size:10px; }
+.purrlix-chat-conversation form { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.purrlix-chat-conversation input { flex:1; min-width:0; padding:8px 10px; border:1px solid #446e7c99; border-radius:6px; background:#091a28; color:#ecf8fa; font:inherit; }

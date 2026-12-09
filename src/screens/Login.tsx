@@ -6,6 +6,8 @@ import { LicenceBuyLink, type GameAccountKind } from '../components/AccountChoic
 import { KindPanel } from '../modals/AccountAdd'
 import { LangPicker } from '../components/LangPicker'
 import { useT } from '../i18n'
+import { enterApp } from '../lib/session'
+import { ZeroSignIn } from '../components/ZeroSignIn'
 import { cancelWebLogin, copyUserCode, copyVerifyLink, startWebLogin, useLogin } from '../state/login'
 import { finishFirstRun, useFirstRun } from '../state/firstRun'
 import { isGameAccountKind, useAccounts } from '../state/accounts'
@@ -20,7 +22,6 @@ const PURRLIX_ACCOUNT_ONLY = true
 const SAFETY_URL = 'https://purrlix-services.invalid/launcher/bezopasnost'
 
 function GameAccountStep() {
-  const t = useT()
   const [kind, setKind] = useState<GameAccountKind | null>(null)
   const added = useAccounts((s) => s.list.some((a) => isGameAccountKind(a.kind)))
 
@@ -39,7 +40,7 @@ function GameAccountStep() {
         <img src="/zero/mark.png" alt="" width={56} height={56} />
       </div>
       <h1>Zero Client</h1>
-      <p className="sub">Choose a Local or Microsoft account.</p>
+      <p className="sub">Sign in to Zero, or use Microsoft to play Minecraft.</p>
       {kind ? (
         <KindPanel kind={kind} onBack={() => setKind(null)} onDone={() => undefined} onSafety={() => openExt(SAFETY_URL)} />
       ) : (
@@ -48,10 +49,7 @@ function GameAccountStep() {
             <PxIcon name="mc-grass" size={24} />
             Sign in with Microsoft
           </button>
-          <button className="btn md secondary lg2-guest lg2-offline" data-track="first_run_offline" onClick={() => setKind('offline')}>
-            <b>Local account</b>
-            <span>{t('нет Realms и нет лицензионных серверов')}</span>
-          </button>
+          <ZeroSignIn onLinked={() => { finishFirstRun(); enterApp() }} />
           <LicenceBuyLink className="lg2-buy" track="first_run" />
         </>
       )}

@@ -1668,6 +1668,7 @@ pub(crate) async fn start_game(app: AppHandle, spec: StartSpec, perf: &super::la
         // Токен мод берёт из окружения запуска: в свой файл настроек он его не
         // пишет, а файл настроек игроки пересылают вместе со сборкой. Это узкий
         // токен мода, не токен аккаунта (plan::game_env).
+        cmd.env_remove("ZERO_CLIENT_CAPE_PNG");
         for (key, value) in &env {
             cmd.env(key, value);
         }

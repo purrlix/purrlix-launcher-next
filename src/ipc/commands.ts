@@ -1504,6 +1504,8 @@ export interface TextureEntry {
 
 export type TextureKind = 'skins' | 'capes'
 
+export const zeroCosmeticsCatalog = () => invoke<unknown>('zero_cosmetics_catalog')
+export const zeroCosmeticsModel = (model: string, sha256: string) => invoke<ArrayBuffer>('zero_cosmetics_model', { model, sha256 })
 export const listTextures = (kind: TextureKind) => invoke<TextureEntry[]>('list_textures', { kind })
 
 export const saveTexture = (kind: TextureKind, name: string, data: string, slim: boolean) =>
@@ -2090,3 +2092,7 @@ export const ftbUpdate = (profile: string) => invoke<Profile>('ftb_update', { pr
 
 export type PackVisibility = 'link' | 'friends' | 'private'
 export const setPackVisibility = (code: string, visibility: PackVisibility) => invoke<PackVisibility>('set_pack_visibility', { code, visibility })
+
+export const zeroWardrobeMe = () => invoke<unknown>('zero_wardrobe_me')
+export const zeroWardrobeEquip = (generation: number, slot: string, id: string | null, revision: number) =>
+  invoke<unknown>('zero_wardrobe_equip', { generation, slot, id, revision })

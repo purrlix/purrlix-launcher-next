@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { msProfile } from '../ipc/commands'
 import { Icon } from './Icon'
+import { useZeroAccount } from './ZeroSignIn'
 import { useAccounts } from '../state/accounts'
 import { openAccountAdd } from '../state/accountAdd'
 import { selectedLocalLobbyLook } from '../lib/lobbySkin'
@@ -68,6 +69,7 @@ function SkinHead({ accountId, microsoft }: { accountId: string; microsoft: bool
 }
 
 export function PurrlixHeaderAccount({ openSettings, settingsOpen }: { openSettings: () => void; settingsOpen?: boolean }) {
+  const zero = useZeroAccount(s => s.profile)
   const accounts = useAccounts((s) => s.list)
   const activeId = useAccounts((s) => s.active)
   const active = accounts.find((a) => a.id === activeId) || accounts[0]
@@ -89,17 +91,18 @@ export function PurrlixHeaderAccount({ openSettings, settingsOpen }: { openSetti
           menu.current.querySelector('summary')?.focus()
         }
       }}>
-        <summary className="btn sm secondary purrlix-account-chip" aria-label={active ? 'Accounts: ' + active.nick : 'Accounts'}>
+        <summary className="btn sm secondary purrlix-account-chip" aria-label={active ? 'Accounts: ' + active.nick : zero ? 'Accounts: ' + zero.handle : 'Accounts'}>
           <span className="purrlix-account-head">
             <SkinHead accountId={active?.id || ''} microsoft={active?.kind === 'microsoft'} />
           </span>
           <span className="purrlix-account-label">
-            <b>{active?.nick || 'Player'}</b>
-            <small>{active?.kind === 'microsoft' ? 'Microsoft account' : 'Local account'}</small>
+            <b>{active?.nick || zero?.display_name || zero?.handle || 'Player'}</b>
+            <small>{active?.kind === 'microsoft' ? 'Microsoft account' : active ? 'Local account' : zero ? 'Zero account' : 'No game account'}</small>
           </span>
           <Icon id="i-chev-r" />
         </summary>
         <div className="purrlix-account-pop">
+          {zero && <small>Zero account · @{zero.handle}</small>}
           {accounts.length > 1 ? accounts.map((a) =>
             <button type="button" key={a.id} className="btn sm secondary" aria-pressed={a.id === active?.id} onClick={() => {
               useAccounts.getState().setActive(a.id)
