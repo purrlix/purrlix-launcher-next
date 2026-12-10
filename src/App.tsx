@@ -1130,7 +1130,6 @@ export function App() {
                 <button className={'btn sm ' + (screen === 'builds' ? 'primary' : 'secondary')} aria-current={screen === 'builds' ? 'page' : undefined} type="button" onClick={() => onNav('builds')}>My builds</button>
                 <button className={'btn sm ' + (screen === 'mods' ? 'primary' : 'secondary')} aria-current={screen === 'mods' ? 'page' : undefined} type="button" onClick={() => onNav('mods')}>Mods</button>
                 <button className={'btn sm ' + (screen === 'skins' ? 'primary' : 'secondary')} aria-current={screen === 'skins' ? 'page' : undefined} type="button" onClick={() => onNav('skins')}>Cosmetics</button>
-                <button className={'btn sm ' + (screen === 'hud' ? 'primary' : 'secondary')} aria-current={screen === 'hud' ? 'page' : undefined} type="button" onClick={() => onNav('hud')}>Client</button>
                 <button className={'btn sm ' + (screen === 'myservers' ? 'primary' : 'secondary')} aria-current={screen === 'myservers' ? 'page' : undefined} type="button" onClick={() => onNav('myservers')}>Servers</button>
                 <button className={'btn sm ' + (screen === 'friends' ? 'primary' : 'secondary')} aria-current={screen === 'friends' ? 'page' : undefined} type="button" onClick={() => onNav('friends')}>Friends</button>
                 <span style={{ flex: 1 }} />

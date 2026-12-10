@@ -333,7 +333,7 @@ export function PurrlixLibrary({ startOnMods = false }: { startOnMods?: boolean 
             ) : (
               <div className="pl-empty">
                 <Icon id="i-box2" />
-                <div><strong>Your library is empty</strong><p>Create a modpack or import an existing build. Minecraft 1.21.4 Vanilla is still available from the lobby.</p></div>
+                <div><strong>Your library is empty</strong><p>Create a modpack or import an existing build. Home Play can set up Minecraft 1.21.11 Fabric.</p></div>
               </div>
             )}
             <div className="pl-shortcuts" aria-label="Manage build content">

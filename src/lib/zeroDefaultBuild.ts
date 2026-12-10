@@ -4,17 +4,20 @@ export const ZERO_DEFAULT_VERSION = '1.21.11'
 export const ZERO_DEFAULT_BUILD_NAME = 'Zero Client'
 export const ZERO_DEFAULT_LOADER = 'fabric'
 
-// The old launcher generated this Vanilla profile on first Play. Keep it and
-// its worlds, but don't treat the automatic list selection as a deliberate pick.
+// Ignore the old generated 1.21.4 Vanilla Quick Play target, even when a
+// previous launcher persisted it. Neither delete nor migrate its profile/worlds.
 function isLegacyQuickPlay(p: Profile): boolean {
-  return p.name === 'Minecraft 1.21.4' && p.version === '1.21.4'
+  return /^Minecraft 1\.21\.4(?: \(\d+\))?$/.test(p.name) && p.version === '1.21.4'
     && !p.fabric && (!p.loader || p.loader === 'vanilla')
 }
 
-export function zeroHomeBuild(profiles: Profile[], picked: string | undefined, selected: string | null): Profile | undefined {
-  return profiles.find((p) => p.name === picked)
-    ?? profiles.find((p) => p.name === selected && !isLegacyQuickPlay(p))
-    ?? profiles.find((p) => p.name === ZERO_DEFAULT_BUILD_NAME && p.version === ZERO_DEFAULT_VERSION &&
-      (p.loader === ZERO_DEFAULT_LOADER || (!p.loader && p.fabric)))
-    ?? profiles.find((p) => !isLegacyQuickPlay(p))
+function isZeroDefault(p: Profile): boolean {
+  return /^Zero Client(?: \(\d+\))?$/.test(p.name) && p.version === ZERO_DEFAULT_VERSION
+    && (p.loader === ZERO_DEFAULT_LOADER || (!p.loader && p.fabric))
+}
+
+export function zeroHomeBuild(profiles: Profile[], picked?: string): Profile | undefined {
+  // The Mods content target is selected automatically and is not a Play choice.
+  return profiles.find((p) => p.name === picked && !isLegacyQuickPlay(p))
+    ?? profiles.find(isZeroDefault)
 }

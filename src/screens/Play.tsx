@@ -170,8 +170,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
   const dayZero = isDayZero({ ...playStats, loaded: statsLoaded }, running.length > 0 || prelaunch.open)
   const chosen: LobbyMode | null =
     picked && (picked.kind !== 'build' || profiles.some((p) => p.name === picked.name)) ? picked : null
-  const selected = useProfiles((s) => s.selected)
-  const localBuild = zeroHomeBuild(profiles, chosen?.kind === 'build' ? chosen.name : undefined, selected)
+  const localBuild = zeroHomeBuild(profiles, chosen?.kind === 'build' ? chosen.name : undefined)
   const mode: LobbyMode | null =
     (localOnly ? (localBuild ? { kind: 'build', name: localBuild.name } : { kind: 'version', version: ZERO_DEFAULT_VERSION }) : chosen) ?? (dayZero ? (anarchyPromo ? anarchyMode() : { kind: 'version', version: '1.21.11' }) : null)
   useFirstHourChest(on && !localOnly, playStats.total_seconds)
