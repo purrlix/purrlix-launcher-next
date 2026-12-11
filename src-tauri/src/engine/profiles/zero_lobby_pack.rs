@@ -20,12 +20,16 @@ const EXPECTED_ENTRIES: [&str; 7] = [
     "overrides/mods/Zero-Client-Game-Menu-1.21.11.jar",
     "overrides/polyplus/lobby/scenes.json",
 ];
-const EXPECTED_MODS: [&str; 5] = [
+const EXPECTED_MODS: [&str; 9] = [
     "mods/polyplus-2.6.4+1.21.11.jar",
     "mods/OneConfig-1.21.11-fabric-1.11.2.jar",
     "mods/fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
     "mods/fabric-api-0.141.7+1.21.11.jar",
     "mods/polycompose-1.21.11-fabric-3.1.5.jar",
+    "mods/sodium-fabric-0.8.14+mc1.21.11.jar",
+    "mods/lithium-fabric-0.21.4+mc1.21.11.jar",
+    "mods/ferritecore-8.2.0-fabric.jar",
+    "mods/ImmediatelyFast-Fabric-1.14.3+1.21.11.jar",
 ];
 
 struct PinnedFile { path: String, url: String, sha512: String, bytes: u64 }
@@ -59,7 +63,7 @@ fn parse_manifest(manifest: &Value) -> Result<Vec<PinnedFile>, String> {
         total += bytes;
         result.push(PinnedFile { path: path.into(), url: url.into(), sha512: sha512.into(), bytes });
     }
-    if total != 133_221_235 { return Err(fail()); }
+    if total != 136_413_694 { return Err(fail()); }
     Ok(result)
 }
 
@@ -164,7 +168,7 @@ pub async fn install_zero_seasonal_lobby(app: AppHandle) -> Result<Profile, Stri
     let files = parse_manifest(&manifest)?;
     check_cancel()?;
     game_root_ready()?;
-    let name = unique_profile_name("Zero Client");
+    let name = unique_profile_name("Zero Client 3D Lobby R3");
     let target = profile_dir(&name);
     if let Some(parent) = target.parent() { std::fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
     // Atomic reservation: never use an existing profile's folder, even on name collisions.

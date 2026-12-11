@@ -169,7 +169,7 @@ jobs:
               f"Corresponding GPL source: {source}",
               'Development build. No Windows Authenticode signature or macOS notarization is provided.',
               'Minecraft Java and a Minecraft account are not bundled.',
-            'The built-in 3D Game Menu uses the checksum-pinned Zero Client 1.21.11 R2 add-on and official dependency downloads.',
+            'The built-in 3D Game Menu uses the checksum-pinned Zero Client 1.21.11 R3 add-on and verified official dependency downloads (approximately 131 MiB).',
             'Fresh Zero Client Fabric 1.21.11 launches include the 3D Game Menu by default, with a first-run opt-out. Matching existing stock builds can set up the lobby from Launch; the lobby is a separate profile and original files are unchanged.',
             'Launcher cosmetics are not evidence of in-game compatibility.',
             'New Fabric builds can install a compatible performance set automatically. Imported modpacks are unchanged.',

@@ -337,7 +337,7 @@ export const versionArt = (i: number) => '/bg/bg' + ((i % 4) + 1) + '.jpg'
  * (launchercontent.mojang.com/v2/javaPatchNotes.json), но там квадраты 540 px.
  */
 export const VERSION_ART: Record<string, { update: string; src: string }> = {
-  '26.3': { update: 'Wilderness Bound', src: 'https://minecraft.wiki/images/Wilderness_Bound_Key_Art.png' },
+  '26.3': { update: 'Minecraft Java', src: 'https://minecraft.wiki/images/Wilderness_Bound_Key_Art.png' },
   '26.2': { update: 'Chaos Cubed', src: 'https://minecraft.wiki/images/Chaos_Cubed_Key_Art.png' },
   '26.1.2': { update: 'Tiny Takeover', src: 'https://minecraft.wiki/images/Tiny_Takeover_Key_Art.png' },
   '1.21.11': { update: 'Mounts of Mayhem', src: 'https://minecraft.wiki/images/Mounts_of_Mayhem_Key_Art.png' },

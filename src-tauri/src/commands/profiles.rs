@@ -641,7 +641,7 @@ pub async fn import_pack_file(app: tauri::AppHandle, path: Option<String>) -> Re
 
 #[tauri::command]
 pub async fn zero_lobby_for_stock_profile(profile: String) -> Result<engine::ZeroLobbyLaunch, String> {
-    super::blocking(move || Ok(engine::zero_lobby_for_stock_profile(&profile))).await
+    super::blocking(move || engine::zero_lobby_for_stock_profile(&profile)).await
 }
 
 #[tauri::command]

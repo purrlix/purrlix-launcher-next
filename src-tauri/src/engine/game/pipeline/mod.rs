@@ -750,6 +750,23 @@ pub(crate) async fn launch(app: AppHandle, ask: LaunchAsk, perf: LaunchPerf) -> 
     check_cancel()?;
     let party = mod_token.as_ref().and_then(|_| crate::engine::party_voice::bound_party());
     let mut env = game_env(mod_token.as_deref(), party.as_deref(), game_telemetry_enabled());
+    // The optional Zero Client lobby skin bridge reads only the local, explicitly
+    // selected wardrobe PNG. Do not forward tokens or change profile files.
+    if purrlix_mutable_profile && loader_id == "fabric" && game_version == "1.21.11"
+        && game_dir.join("mods/Zero-Client-Game-Menu-1.21.11.jar").is_file()
+    {
+        let skin_file = data_dir().join("localskin").join("skin.png");
+        if skin_file.is_absolute()
+            && std::fs::symlink_metadata(&skin_file).is_ok_and(|m| m.is_file() && m.len() <= 262144)
+        {
+            if let Some(path) = skin_file.to_str() {
+                env.push(("ZERO_CLIENT_LOCAL_SKIN_FILE", path.to_owned()));
+                if local_slim() {
+                    env.push(("ZERO_CLIENT_LOCAL_SKIN_SLIM", "1".into()));
+                }
+            }
+        }
+    }
     // Only this launch sees its Zero cape image. Never forward account credentials.
     if purrlix_mutable_profile && loader_id == "fabric" && game_version == "1.21.11" {
         if let Ok(Some(png)) = tokio::time::timeout(std::time::Duration::from_millis(2500),

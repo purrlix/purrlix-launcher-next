@@ -91,3 +91,6 @@
   #win.zero-desktop .zero-integrated-title .tb-drag{width:65%;height:36px}
   .zero-desktop .zero-stage-content{min-height:calc(100dvh - 84px)}
 }
+
+.zero-desktop .zero-social-trigger{width:auto;min-width:36px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:650;white-space:nowrap}
+@media(max-width:730px){.zero-desktop .zero-social-trigger{width:36px;padding:0}.zero-social-trigger span{display:none}}

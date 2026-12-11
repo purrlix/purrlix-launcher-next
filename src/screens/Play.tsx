@@ -271,7 +271,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
       const choice = await uiChoice(
         target.kind === 'installed'
           ? 'Launch the 3D Game Menu using its separate Fabric 1.21.11 build? Your original build and saves stay unchanged.'
-          : 'Set up and launch the 3D Game Menu for Fabric 1.21.11? This downloads 127 MiB and creates a separate build. Your original build and saves stay unchanged.',
+          : 'Set up and launch the 3D Game Menu for Fabric 1.21.11? This downloads 131 MiB and creates a separate build. Your original build and saves stay unchanged.',
         { title: 'Zero Client 3D Game Menu', confirmLabel: target.kind === 'installed' ? 'Launch 3D Lobby' : 'Set up and Launch', altLabel: 'Play original', cancelLabel: 'Cancel', danger: false },
       )
       if (launchInProgress()) return
@@ -435,12 +435,12 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
             {!localBuild && <label className="zero-lobby-consent">
               <input type="checkbox" checked={includeSeasonalLobby} disabled={prelaunch.open}
                 onChange={(e) => setIncludeSeasonalLobby(e.target.checked)} />
-              Include 3D Game Menu · 127 MiB extra
+              Include 3D Game Menu · 131 MiB extra
             </label>}
             <div className="zero-stage-shortcuts">
               <button type="button" onClick={() => { requestWardrobeSlot('back'); setScreen('skins') }}>Cosmetics</button>
               <button type="button" onClick={() => { requestWardrobeSkins(); setScreen('skins') }}>Skins</button>
-              {localBuild && <button type="button" disabled={prelaunch.open} title="Add a separate 1.21.11 build. Downloads 127 MiB." onClick={() => prepareZeroBuild(true, false)}>New 3D Lobby</button>}
+              {localBuild && <button type="button" disabled={prelaunch.open} title="Add a separate 1.21.11 build. Downloads 131 MiB." onClick={() => prepareZeroBuild(true, false)}>New 3D Lobby</button>}
               <button type="button" title="Choose a local .mrpack to import a separate build" onClick={() => openModal('impModal')}>Import a pack</button>
             </div>
           </div>
