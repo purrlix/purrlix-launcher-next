@@ -1,0 +1,213 @@
+name: Zero Client Linux and macOS Preview
+
+on:
+  push:
+    branches: [ci/zero-seasonal-platforms]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zero-platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Linux x64
+            runner: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundle: deb
+            extension: deb
+            platform_arch: amd64
+            artifact: Zero-Client-Linux-x64
+          - label: macOS Apple Silicon
+            runner: macos-15
+            target: aarch64-apple-darwin
+            bundle: dmg
+            extension: dmg
+            platform_arch: arm64
+            artifact: Zero-Client-macOS-ARM64
+          - label: macOS Intel
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+            bundle: dmg
+            extension: dmg
+            platform_arch: x86_64
+            artifact: Zero-Client-macOS-x64
+    env:
+      PURRLIX_MS_CLIENT_ID: ${{ vars.PURRLIX_MS_CLIENT_ID }}
+      TARGET: ${{ matrix.target }}
+      BUNDLE: ${{ matrix.bundle }}
+      BUNDLE_EXTENSION: ${{ matrix.extension }}
+      PLATFORM_NAME: ${{ matrix.label }}
+      PLATFORM_ARCH: ${{ matrix.platform_arch }}
+      EXACT_APP_SOURCE: fd06a6463e2da2db84b9149e165d1dcb004f0520
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Confirm the application source matches the Windows build
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD^)" = "$EXACT_APP_SOURCE"
+          test "$(git diff --name-only "$EXACT_APP_SOURCE" HEAD)" = ".github/workflows/platforms-preview.yml"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Apply source overlay when present
+        if: ${{ hashFiles('.purrlix-build/apply-overlay.py') != '' }}
+        run: python .purrlix-build/apply-overlay.py
+
+      - name: Replace private-preview artwork for distribution
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          # Use Purrlix's existing generated purple landscape, not the base game's hero art.
+          art = Path('public/plus/rig-26.webp').read_bytes()
+          if hashlib.sha256(art).hexdigest() != 'ee3820d01772ce6c5a2d96d7b072132f125980b39692019601c1f7d0ab9c5e47':
+              raise SystemExit('Purrlix-specific replacement artwork is missing or has changed.')
+          Path('public/plus/hero-gold.webp').write_bytes(art)
+          PY
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config file patchelf libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libasound2-dev libssl-dev libdbus-1-dev
+          echo "RUSTUP_HOME=$HOME/.rustup" >> "$GITHUB_ENV"
+          echo "CARGO_HOME=$HOME/.cargo" >> "$GITHUB_ENV"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.4.5'
+
+      - run: bun install --frozen-lockfile
+      - run: python scripts/purrlix-default-skins.py
+      - run: bun run typecheck
+
+      - name: Test free Purrlix cosmetics
+        run: bun test src/lib/purrlixWardrobe.test.ts
+
+      - name: Build launcher and native package
+        shell: bash
+        run: |
+          test "$(rustc -vV | sed -n 's/^host: //p')" = "$TARGET"
+          bun run tauri build --ci --target "$TARGET" --bundles "$BUNDLE" -- --locked
+
+      - name: Test the exact bundled 3D Lobby and profile metadata
+        shell: bash
+        working-directory: src-tauri
+        run: |
+          cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked zero_seasonal_lobby_tests
+          cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked export_name_tests
+
+      - name: Verify and stage package
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          import pathlib
+          import shutil
+          import subprocess
+          import tempfile
+
+          base = pathlib.Path('src-tauri/target') / os.environ['TARGET'] / 'release' / 'bundle' / os.environ['BUNDLE']
+          packages = sorted(base.glob('*.' + os.environ['BUNDLE_EXTENSION']))
+          if len(packages) != 1 or packages[0].stat().st_size == 0:
+              raise SystemExit(f'Expected one nonempty package in {base}; found {packages}')
+          package = packages[0]
+          arch = os.environ['PLATFORM_ARCH']
+          if os.environ['BUNDLE'] == 'deb':
+              actual = subprocess.check_output(['dpkg-deb', '-f', str(package), 'Architecture'], text=True).strip()
+              if actual != arch: raise SystemExit(f'Wrong DEB architecture: {actual}')
+              with tempfile.TemporaryDirectory() as work:
+                  subprocess.run(['dpkg-deb', '-x', str(package), work], check=True)
+                  binary = pathlib.Path(work) / 'usr/bin/purrlix-launcher'
+                  header = subprocess.check_output(['readelf', '-h', str(binary)], env=dict(os.environ, LC_ALL='C'), text=True)
+                  if 'ELF64' not in header or 'Advanced Micro Devices X86-64' not in header:
+                      raise SystemExit(f'Incorrect DEB executable architecture: {header}')
+          if os.environ['BUNDLE'] == 'dmg':
+              subprocess.run(['hdiutil', 'verify', str(package.resolve())], check=True, timeout=120)
+              with tempfile.TemporaryDirectory() as mount:
+                  subprocess.run(['hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', mount, str(package.resolve())], check=True, timeout=120)
+                  try:
+                      app, = pathlib.Path(mount).glob('*.app')
+                      plist = app / 'Contents/Info.plist'
+                      exe = subprocess.check_output(['/usr/libexec/PlistBuddy', '-c', 'Print CFBundleExecutable', str(plist)], text=True).strip()
+                      binary = app / 'Contents/MacOS' / exe
+                      actual = subprocess.check_output(['lipo', '-archs', str(binary)], text=True).strip()
+                      if actual != arch: raise SystemExit(f'Wrong app architecture: {actual}')
+                  finally:
+                      subprocess.run(['hdiutil', 'detach', mount], check=True, timeout=120)
+
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'purrlix-binaries'
+          out.mkdir()
+          for item in [package, *map(pathlib.Path, ('LICENSE', 'NOTICE', 'THIRD-PARTY.md', 'TRADEMARK.md'))]:
+              shutil.copy2(item, out / item.name)
+          with package.open('rb') as f:
+              digest = hashlib.file_digest(f, 'sha256').hexdigest()
+          (out / 'SHA256SUMS.txt').write_text(f'{digest}  {package.name}\n', encoding='utf-8')
+          source = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/tree/{os.environ['GITHUB_SHA']}"
+          notes = [
+              f"Zero Client: {os.environ['PLATFORM_NAME']}",
+              f"Corresponding GPL source: {source}",
+              f"Application source matches Windows build commit: {os.environ['EXACT_APP_SOURCE']}",
+              f"Native package architecture verified: {arch}",
+              'Development build. No trusted distribution signature is supplied. macOS uses an ad-hoc code signature and is not notarized.',
+              'Minecraft Java and a Minecraft account are not bundled.',
+            'The built-in 3D Game Menu uses the checksum-pinned Zero Client 1.21.11 R2 add-on and official dependency downloads.',
+            'Fresh Zero Client Fabric 1.21.11 launches include the 3D Game Menu by default, with a first-run opt-out. Existing builds are unchanged.',
+            'Launcher cosmetics are not evidence of in-game compatibility.',
+            'New Fabric builds can install a compatible performance set automatically. Imported modpacks are unchanged.',
+            'Custom cape PNGs saved in Cosmetics > Capes remain local to the launcher lobby.',
+            'Servers is a separate launcher tab with saved addresses, banners, favorites and on-demand status.',
+          ]
+          (out / 'BUILD-INFO.txt').write_text('\n'.join(notes) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write(f"**{notes[0]}**: `{package.name}` is in the downloadable artifact ZIP.\n")
+          PY
+
+      - name: Upload binary ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ runner.temp }}/purrlix-binaries/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Stage corresponding source archive
+        if: runner.os == 'Linux'
+        shell: bash
+        run: git archive --format=zip --prefix=Zero-Client-Source/ --output="$RUNNER_TEMP/Zero-Client-Corresponding-Source.zip" "$GITHUB_SHA"
+
+      - name: Upload corresponding source
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zero-Client-Corresponding-Source
+          path: ${{ runner.temp }}/Zero-Client-Corresponding-Source.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
