@@ -32,7 +32,7 @@ import { playMode } from '../lib/lobbyPlay'
 import { usePackUpdateHint } from '../lib/packUpdateHint'
 import { usePremiumBuild } from '../lib/premiumBuild'
 import { useWallpaper } from '../state/wallpaper'
-import { convertFileSrc, createProfile, pickWallpaper } from '../ipc/commands'
+import { convertFileSrc, createProfile, installZeroSeasonalLobby, pickWallpaper } from '../ipc/commands'
 import { openModal, setScreen, showToast, useUi } from '../state/ui'
 import { cancelPrelaunch, launchInProgress, realLaunch, withLaunchPrep } from '../lib/launch'
 import { scheduleLaunchWarm } from '../lib/launchWarm'
@@ -91,6 +91,7 @@ function ModeReel() {
 
 export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boolean }) {
   const t = useT()
+  const [includeSeasonalLobby, setIncludeSeasonalLobby] = useState(true)
   const profiles = useProfiles((s) => s.profiles)
   const picked = useLobby((s) => s.picked)
   const lobbyServers = useLobby((s) => s.servers)
@@ -254,6 +255,28 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
       </>
     ) : null
 
+  function prepareZeroBuild(seasonal: boolean, launch: boolean) {
+    if (!hasTauri() || launchInProgress()) return
+    const title = seasonal ? 'Zero Client · 3D Lobby' : ZERO_DEFAULT_BUILD_NAME
+    void withLaunchPrep(title, async (wanted) => {
+      try {
+        return seasonal
+          ? await installZeroSeasonalLobby()
+          : await createProfile(ZERO_DEFAULT_BUILD_NAME, ZERO_DEFAULT_VERSION, true, ZERO_DEFAULT_LOADER, null, null, true, true, true)
+      } catch (e) {
+        if (wanted()) throw e
+        return null
+      }
+    }).then((result) => {
+      if (!result?.value) return
+      selectInstalledBuildForPlay(result.value)
+      if (launch) void realLaunch(result.value.name)
+      else showToast('New 1.21.11 3D Lobby ready. Press Launch to play.', 'ok')
+    }).catch(() => showToast(seasonal
+      ? 'Could not install the verified 3D Lobby. Retry, or clear the 3D Lobby checkbox.'
+      : 'Could not create the Minecraft profile. Try My builds.', 'error'))
+  }
+
   const playControl = btn.kind === 'stop' ? (
             <button
               className="btn lg stop"
@@ -293,13 +316,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
                     return
                   }
                   if (localBuild) { void realLaunch(localBuild.name); return }
-                  void withLaunchPrep(ZERO_DEFAULT_BUILD_NAME, () =>
-                    createProfile(ZERO_DEFAULT_BUILD_NAME, ZERO_DEFAULT_VERSION, true, ZERO_DEFAULT_LOADER, null, null, true, true, true),
-                  ).then((result) => {
-                    if (!result?.value) return
-                    selectInstalledBuildForPlay(result.value)
-                    void realLaunch(result.value.name)
-                  }).catch(() => showToast('Could not create the Minecraft profile. Try My builds.', 'error'))
+                  prepareZeroBuild(includeSeasonalLobby, true)
                   return
                 }
                 if (inParty) {
@@ -372,6 +389,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
       <section className={'screen zero-stage' + (on ? ' on' : '')} id="s-play">
         <div className="zero-stage-art" data-season={season} aria-hidden="true" />
         {on && <img className="zero-stage-backdrop" src={scene} alt="" aria-hidden="true" decoding="async" fetchPriority="high" />}
+        {on && season === 'winter' && <div className="zero-snow-clip" aria-hidden="true"><i /></div>}
         <div className="zero-stage-content">
           <div className="zero-stage-hero">
             <div className="zero-stage-kicker"><span /> JAVA EDITION</div>
@@ -381,10 +399,16 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
               <div className="play-col">{playControl}</div>
               <button type="button" className="zero-icon-button" aria-label="Launcher settings" onClick={() => setScreen('settings')}><Icon id="i-settings" /></button>
             </div>
+            {!localBuild && <label className="zero-lobby-consent">
+              <input type="checkbox" checked={includeSeasonalLobby} disabled={prelaunch.open}
+                onChange={(e) => setIncludeSeasonalLobby(e.target.checked)} />
+              Include 3D Game Menu · 127 MiB extra
+            </label>}
             <div className="zero-stage-shortcuts">
               <button type="button" onClick={() => { requestWardrobeSlot('back'); setScreen('skins') }}>Cosmetics</button>
               <button type="button" onClick={() => { requestWardrobeSkins(); setScreen('skins') }}>Skins</button>
-              <button type="button" title="Choose the seasonal .mrpack to import a separate build" onClick={() => openModal('impModal')}>Import 3D lobby pack</button>
+              {localBuild && <button type="button" disabled={prelaunch.open} title="Add a separate 1.21.11 build. Downloads 127 MiB." onClick={() => prepareZeroBuild(true, false)}>New 3D Lobby</button>}
+              <button type="button" title="Choose a local .mrpack to import a separate build" onClick={() => openModal('impModal')}>Import a pack</button>
             </div>
           </div>
           <div className="zero-stage-transfers"><Installs inLobby /><RunningGames /></div>

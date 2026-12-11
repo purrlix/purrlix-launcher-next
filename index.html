@@ -20,17 +20,28 @@ setTimeout(function () {
 <meta name="color-scheme" content="dark">
 <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-#boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:grid;place-items:center;background:#071726;transition:opacity .34s ease}
+#boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 46%,#173b40,#081522 68%);transition:opacity .34s ease;color:#effffc}
 #boot.gone{opacity:0;pointer-events:none}
-#boot img{width:52px;height:52px;animation:bootPulse 1.8s ease-in-out infinite}
-#boot{flex-direction:column;gap:18px;padding:24px;text-align:center}
-#boot-recovery{max-width:560px;color:#fff;font:16px/1.5 sans-serif}
-@keyframes bootPulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.55;transform:scale(.95)}}
-@media (prefers-reduced-motion: reduce){#boot img{animation:none}}
+#boot .zero-boot-mark{display:grid;justify-items:center;gap:14px;padding:24px;text-align:center;font:14px/1.4 system-ui,sans-serif}
+.zero-boot-frame{display:grid;place-items:center;width:92px;height:92px;border:1px solid #88ecd254;border-radius:27px;background:#0d232c;box-shadow:0 0 42px #55b99f2e,inset 0 0 0 7px #081e292b;transform:rotate(-8deg)}
+.zero-boot-frame img{width:59px;height:59px;transform:rotate(8deg)}
+.zero-boot-mark strong{font-size:23px;font-weight:800;letter-spacing:.22em;padding-left:.22em}
+.zero-boot-mark small{color:#b9ded8;letter-spacing:.13em}
+.zero-boot-rail{width:132px;height:3px;overflow:hidden;border-radius:9px;background:#376466}
+.zero-boot-rail:before{content:'';display:block;width:36%;height:100%;background:#87e8cf;animation:bootSweep 1.8s ease-in-out infinite alternate}
+#boot-recovery{position:absolute;left:12%;right:12%;bottom:5%;margin:0 auto;max-width:560px;text-align:center;color:#fff;font:16px/1.5 sans-serif}
+@keyframes bootSweep{to{transform:translateX(175%)}}
+@media(prefers-reduced-motion:reduce){#boot{transition:none}.zero-boot-rail:before{animation:none}}
 </style>
 </head>
 <body>
-<div id="boot"><img src="/zero/mark.png" alt=""></div>
+<div id="boot">
+  <div class="zero-boot-mark" role="status" aria-label="Zero Client is starting">
+    <span class="zero-boot-frame"><img src="/zero/mark.png" alt=""></span>
+    <strong>ZERO CLIENT</strong><span class="zero-boot-rail" aria-hidden="true"></span>
+    <small>PREPARING THE LAUNCHER</small>
+  </div>
+</div>
 <div id="root"></div>
 <script type="module" src="/src/main.tsx"></script>
 </body>

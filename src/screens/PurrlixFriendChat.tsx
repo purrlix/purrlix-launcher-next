@@ -17,6 +17,7 @@ export function PurrlixFriendChat({ handle, onManage, compact = false, onGroups 
   const [pane, setPane] = useState<Pane>('chats')
   const [listError, setListError] = useState('')
   const [text, setText] = useState('')
+  const [emojiOpen, setEmojiOpen] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
@@ -99,7 +100,7 @@ export function PurrlixFriendChat({ handle, onManage, compact = false, onGroups 
     setError('')
     try {
       await desktop.core.invoke('purrlix_chat_send', { friendId: selected, text: trimmed })
-      if (alive.current) { setText(''); refresh.current() }
+      if (alive.current) { setText(''); setEmojiOpen(false); refresh.current() }
     } catch {
       if (alive.current) setError('Message not confirmed. Check the chat before trying again.')
     } finally {
@@ -110,6 +111,7 @@ export function PurrlixFriendChat({ handle, onManage, compact = false, onGroups 
   function choose(id: string) {
     if (selected === id) return
     setSelected(id)
+    setEmojiOpen(false)
     setMessages([])
     setError('')
     setText('')
@@ -149,7 +151,17 @@ export function PurrlixFriendChat({ handle, onManage, compact = false, onGroups 
                 </div>
               )) : <p>No recent messages.</p>}
             </div>
+            {emojiOpen && <div className="zero-social-emojis" role="group" aria-label="Choose an emoji">
+              {['😀', '😂', '🔥', '🎮', '❤️', '👍', '✨', '❄️'].map(emoji =>
+                <button type="button" className="zero-social-link" key={emoji} onClick={() => {
+                  setText((value) => value.length + emoji.length <= 500 ? value + emoji : value)
+                  setEmojiOpen(false)
+                }}>{emoji}</button>,
+              )}
+            </div>}
             <form onSubmit={(event) => void send(event)}>
+              <button type="button" className="zero-social-link" disabled={sending}
+                aria-label="Add emoji" aria-expanded={emojiOpen} onClick={() => setEmojiOpen(!emojiOpen)}>☺</button>
               <input aria-label="Message" value={text} onChange={(event) => setText(event.target.value)}
                 maxLength={500} placeholder="Write a message…" disabled={sending} />
               <button type="submit" className="zero-social-link" disabled={sending || !text.trim()}>Send</button>

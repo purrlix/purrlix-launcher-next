@@ -303,6 +303,22 @@ fn cyrillic_in_latin(c: char) -> Option<String> {
     Some(chars.next().map(|first| first.to_ascii_uppercase().to_string() + chars.as_str()).unwrap_or_default())
 }
 
+/// Record just the reserved built-in 3D Lobby profile, with no rewrites of
+/// existing profiles' settings, saves, or mod folders.
+pub(crate) fn register_fresh_zero_lobby(profile: &Profile, source_sha: &str) -> Result<(), String> {
+    let mut profiles = read_profiles_file();
+    if profiles.iter().any(|p| p.name == profile.name) {
+        return Err("That profile name is already in use.".into());
+    }
+    let settings = serde_json::json!({
+        "name": profile.name, "version": profile.version, "loader": "fabric",
+        "loaderVersion": profile.loader_version, "zeroSeasonalLobbySha256": source_sha
+    });
+    write_json_atomic(&profile_dir(&profile.name).join("millida-settings.json"), &settings)?;
+    profiles.insert(0, profile.clone());
+    write_json_atomic(&profiles_path(), &profiles)
+}
+
 /// Sidecar descriptor used to restore a profile moved or copied by hand.
 fn remember_profile(p: &Profile) {
     let dir = profile_dir(&p.name);

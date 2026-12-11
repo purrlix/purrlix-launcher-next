@@ -3,7 +3,7 @@ name: Zero Client Windows
 on:
   workflow_dispatch:
   push:
-    branches: [main, ci/zero-seasonal-social]
+    branches: [main, ci/zero-seasonal-social, ci/zero-seasonal-integrated]
     paths-ignore: ['.github/workflows/windows.yml', '.github/workflows/bootstrap.yml']
 
 permissions:
@@ -97,6 +97,11 @@ jobs:
         working-directory: src-tauri
         run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked private_client_setup_tests
 
+      - name: Test built-in 3D Lobby verification
+        shell: bash
+        working-directory: src-tauri
+        run: cargo test --release --package purrlix-launcher --lib --target "$TARGET" --locked zero_seasonal_lobby_tests
+
       - name: Test modpack export metadata migration
         shell: bash
         working-directory: src-tauri
@@ -147,8 +152,8 @@ jobs:
               f"Corresponding GPL source: {source}",
               'Development build. No Windows Authenticode signature or macOS notarization is provided.',
               'Minecraft Java and a Minecraft account are not bundled.',
-            'Client setup accepts the previously verified legacy input only. A new private Fabric mod is not bundled.',
-            'This installer does not auto-install a client mod or change Minecraft’s native loading screen by itself.',
+            'The built-in 3D Game Menu uses the checksum-pinned Zero Client 1.21.11 R2 add-on and official dependency downloads.',
+            'Fresh Zero Client Fabric 1.21.11 launches include the 3D Game Menu by default, with a first-run opt-out. Existing builds are unchanged.',
             'Launcher cosmetics are not evidence of in-game compatibility.',
             'New Fabric builds can install a compatible performance set automatically. Imported modpacks are unchanged.',
             'Custom cape PNGs saved in Cosmetics > Capes remain local to the launcher lobby.',

@@ -640,6 +640,11 @@ pub async fn import_pack_file(app: tauri::AppHandle, path: Option<String>) -> Re
 }
 
 #[tauri::command]
+pub async fn install_zero_seasonal_lobby(app: tauri::AppHandle) -> Result<engine::Profile, String> {
+    engine::begin_launch().run(engine::install_zero_seasonal_lobby(app)).await
+}
+
+#[tauri::command]
 pub async fn import_dropped_pack(app: tauri::AppHandle, id: u64) -> Result<engine::Profile, String> {
     let path = crate::packdrop::take(id).ok_or("Файл больше не доступен — перетащи его заново")?;
     engine::import_pack_path(app, path).await

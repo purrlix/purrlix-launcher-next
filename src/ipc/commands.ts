@@ -542,6 +542,7 @@ export const importInstance = (path: string, name: string, version: string, load
 
 export const importPrivateClientJar = (performance = true) => invoke<Profile>('import_private_client_jar', { performance })
 export const importPackFile = (path?: string) => invoke<Profile>('import_pack_file', { path: path || null })
+export const installZeroSeasonalLobby = () => invoke<Profile>('install_zero_seasonal_lobby')
 
 export const importDroppedPack = (id: number) => invoke<Profile>('import_dropped_pack', { id })
 /// Установка из каталога Millida. Вебвью называет материал и файл, адрес файла

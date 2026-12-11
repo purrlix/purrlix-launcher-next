@@ -557,6 +557,7 @@ pub fn run() {
             commands::profiles::move_blockers,
             commands::profiles::close_move_sources,
             commands::profiles::import_pack_file,
+            commands::profiles::install_zero_seasonal_lobby,
             commands::profiles::import_private_client_jar,
             commands::profiles::import_dropped_pack,
             commands::accounts::ms_device_start,

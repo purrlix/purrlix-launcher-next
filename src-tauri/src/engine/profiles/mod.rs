@@ -11,6 +11,8 @@ mod screenshots;
 mod imports;
 mod moves;
 mod packfile;
+mod zero_lobby_pack;
+pub use zero_lobby_pack::install_zero_seasonal_lobby;
 mod export;
 mod share;
 mod covers;
