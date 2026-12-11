@@ -9,6 +9,7 @@ use tauri::AppHandle;
 
 const ARCHIVE: &[u8] = include_bytes!("zero-assets/lobby.mrpack");
 const ARCHIVE_SHA: &str = include_str!("zero-assets/lobby.sha256");
+const LEGACY_R2_SHA: &str = "53c624c707ddd82ebece790b4ca19c0c3bb059a809921f42cb987827cba6c4a7";
 const MC: &str = "1.21.11";
 const FABRIC: &str = "0.19.5";
 const EXPECTED_ENTRIES: [&str; 7] = [
@@ -112,6 +113,17 @@ fn stock_profile(profile: &Profile, dir: &Path, settings: &Value) -> bool {
             "packwizUrl", "serverPackUrl", "shareCode", "importSource"].iter().all(|key| settings.get(*key).is_none_or(Value::is_null))
 }
 
+// An older launcher-created R2 profile may also offer a separate R3
+// setup. Its worlds, configuration and mods are never migrated or edited.
+fn older_bundled_lobby(profile: &Profile, dir: &Path, settings: &Value) -> bool {
+    profile.version == MC && profile.loader_id() == "fabric"
+        && profile.loader_version.as_deref() == Some(FABRIC)
+        && plain_dir(dir)
+        && settings["zeroSeasonalLobbySha256"].as_str() == Some(LEGACY_R2_SHA)
+        && ["modpackSlug", "catalogPackSlug", "embeddedJars", "packwizUrl",
+            "serverPackUrl", "shareCode", "importSource"].iter().all(|key| settings.get(*key).is_none_or(Value::is_null))
+}
+
 fn installed_lobby(profile: &Profile, dir: &Path, settings: &Value) -> bool {
     let mods = dir.join("mods");
     let exact_mod_count = || {
@@ -130,7 +142,9 @@ pub fn zero_lobby_for_stock_profile(name: &str) -> ZeroLobbyLaunch {
     let Some(current) = profiles.iter().find(|p| p.name == name) else { return ZeroLobbyLaunch::Unchanged; };
     let dir = profile_dir(name);
     let Some(settings) = local_settings(&dir) else { return ZeroLobbyLaunch::Unchanged; };
-    if !stock_profile(current, &dir, &settings) { return ZeroLobbyLaunch::Unchanged; }
+    if !stock_profile(current, &dir, &settings) && !older_bundled_lobby(current, &dir, &settings) {
+        return ZeroLobbyLaunch::Unchanged;
+    }
     for profile in &profiles {
         let dir = profile_dir(&profile.name);
         if local_settings(&dir).is_some_and(|settings| installed_lobby(profile, &dir, &settings)) {
@@ -239,6 +253,19 @@ mod zero_seasonal_lobby_tests {
         profile.name = "Zero Client".into();
         profile.version = "1.21.4".into();
         assert!(!stock_profile(&profile, &dir, &clean));
+    }
+
+    #[test]
+    fn only_known_older_bundled_lobby_is_eligible_for_separate_setup() {
+        let (dir, _guard) = launch_test_directory();
+        let mut profile = launch_test_profile();
+        profile.name = "Zero Client (2)".into();
+        let r2 = serde_json::json!({"zeroSeasonalLobbySha256": LEGACY_R2_SHA});
+        assert!(older_bundled_lobby(&profile, &dir, &r2));
+        assert!(!older_bundled_lobby(&profile, &dir, &serde_json::json!({"zeroSeasonalLobbySha256": ARCHIVE_SHA.trim()})));
+        assert!(!older_bundled_lobby(&profile, &dir, &serde_json::json!({"zeroSeasonalLobbySha256": LEGACY_R2_SHA, "modpackSlug": "imported"})));
+        profile.version = "1.21.4".into();
+        assert!(!older_bundled_lobby(&profile, &dir, &r2));
     }
 
     #[test]
