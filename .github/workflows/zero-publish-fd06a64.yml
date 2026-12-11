@@ -44,8 +44,8 @@ jobs:
           f829fd9316993ca69ce04fd762fcb8ff1b53bf9278f6c9ddad1baf69cc13ad60  Zero-Client-Linux-amd64.deb
           2b76dfe75d834b484cc54103d2bb15fbbe2cab2fa3d774dc76b430c39ead1b0b  Zero-Client-macOS-arm64.dmg
           e1001ab55b6f4f529c6eb425a5deca995b0515c811dd9b568a05bc9bf568c1b1  Zero-Client-macOS-x64.dmg
-          b07ef727e80e7b7475602e2578322c5418e427f92d742c06081f2c4cb1ea41de  Zero-Client-Windows-Corresponding-Source.zip
-          8bb99ef4b483b7a62b169b7b02d932077e808c56f0228255f4515c670f9eced6  Zero-Client-Linux-macOS-Corresponding-Source.zip
+          8bb99ef4b483b7a62b169b7b02d932077e808c56f0228255f4515c670f9eced6  Zero-Client-Windows-Corresponding-Source.zip
+          b07ef727e80e7b7475602e2578322c5418e427f92d742c06081f2c4cb1ea41de  Zero-Client-Linux-macOS-Corresponding-Source.zip
           EOF
             sha256sum -c SHA256SUMS.txt
           )
