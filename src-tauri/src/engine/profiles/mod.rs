@@ -12,7 +12,7 @@ mod imports;
 mod moves;
 mod packfile;
 mod zero_lobby_pack;
-pub use zero_lobby_pack::install_zero_seasonal_lobby;
+pub use zero_lobby_pack::{install_zero_seasonal_lobby, zero_lobby_for_stock_profile, ZeroLobbyLaunch};
 mod export;
 mod share;
 mod covers;

@@ -4,7 +4,7 @@ use crate::engine::*;
 use futures::TryStreamExt;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use std::{io::Cursor, path::PathBuf, sync::atomic::{AtomicU64, AtomicUsize, Ordering}};
+use std::{io::Cursor, path::{Path, PathBuf}, sync::atomic::{AtomicU64, AtomicUsize, Ordering}};
 use tauri::AppHandle;
 
 const ARCHIVE: &[u8] = include_bytes!("zero-assets/lobby.mrpack");
@@ -80,6 +80,62 @@ fn validate_archive(bytes: &[u8], expected_sha: &str) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(serde::Serialize)]
+#[serde(tag = "kind", content = "profile", rename_all = "camelCase")]
+pub enum ZeroLobbyLaunch {
+    Unchanged,
+    Install,
+    Installed(Profile),
+}
+
+fn local_settings(dir: &Path) -> Option<Value> {
+    let file = dir.join("millida-settings.json");
+    let stat = std::fs::symlink_metadata(&file).ok()?;
+    if !stat.is_file() || stat.len() > 512 * 1024 { return None; }
+    let value: Value = serde_json::from_slice(&std::fs::read(file).ok()?).ok()?;
+    value.is_object().then_some(value)
+}
+
+fn plain_dir(path: &Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok_and(|m| m.is_dir() && !m.file_type().is_symlink())
+}
+
+fn stock_profile(profile: &Profile, dir: &Path, settings: &Value) -> bool {
+    matches!(profile.name.as_str(), "Zero" | "Zero Client")
+        && profile.version == MC && profile.loader_id() == "fabric"
+        && plain_dir(dir) && settings.is_object()
+        && ["zeroSeasonalLobbySha256", "modpackSlug", "catalogPackSlug", "embeddedJars",
+            "packwizUrl", "serverPackUrl", "shareCode", "importSource"].iter().all(|key| settings.get(*key).is_none_or(Value::is_null))
+}
+
+fn installed_lobby(profile: &Profile, dir: &Path, settings: &Value) -> bool {
+    let mods = dir.join("mods");
+    let exact_mod_count = || {
+        std::fs::read_dir(&mods).is_ok_and(|entries| entries.count() == EXPECTED_MODS.len() + 1)
+    };
+    profile.version == MC && profile.loader_id() == "fabric"
+        && profile.loader_version.as_deref() == Some(FABRIC)
+        && settings["zeroSeasonalLobbySha256"].as_str() == Some(ARCHIVE_SHA.trim())
+        && plain_dir(dir) && plain_dir(&mods) && exact_mod_count()
+        && EXPECTED_MODS.iter().chain(std::iter::once(&"mods/Zero-Client-Game-Menu-1.21.11.jar"))
+            .all(|p| std::fs::symlink_metadata(dir.join(p)).is_ok_and(|m| m.is_file() && m.len() != 0))
+}
+
+pub fn zero_lobby_for_stock_profile(name: &str) -> ZeroLobbyLaunch {
+    let profiles = super::store::read_profiles_file();
+    let Some(current) = profiles.iter().find(|p| p.name == name) else { return ZeroLobbyLaunch::Unchanged; };
+    let dir = profile_dir(name);
+    let Some(settings) = local_settings(&dir) else { return ZeroLobbyLaunch::Unchanged; };
+    if !stock_profile(current, &dir, &settings) { return ZeroLobbyLaunch::Unchanged; }
+    for profile in &profiles {
+        let dir = profile_dir(&profile.name);
+        if local_settings(&dir).is_some_and(|settings| installed_lobby(profile, &dir, &settings)) {
+            return ZeroLobbyLaunch::Installed(profile.clone());
+        }
+    }
+    ZeroLobbyLaunch::Install
+}
+
 /// A directory created by this install and owned exclusively until committed.
 struct UncommittedDir(Option<PathBuf>);
 impl Drop for UncommittedDir {
@@ -147,6 +203,57 @@ pub async fn install_zero_seasonal_lobby(app: AppHandle) -> Result<Profile, Stri
 mod zero_seasonal_lobby_tests {
     use super::*;
     use std::io::Read;
+
+    fn launch_test_profile() -> Profile {
+        Profile { name: "Zero".into(), version: MC.into(), fabric: true,
+            loader: Some("fabric".into()), loader_version: Some(FABRIC.into()), icon: None }
+    }
+
+    fn launch_test_directory() -> (PathBuf, UncommittedDir) {
+        static ID: AtomicU64 = AtomicU64::new(0);
+        let dir = std::env::temp_dir().join(format!("zero-auto-lobby-test-{}-{}", std::process::id(), ID.fetch_add(1, Ordering::Relaxed)));
+        std::fs::create_dir(&dir).unwrap();
+        (dir.clone(), UncommittedDir(Some(dir)))
+    }
+
+    #[test]
+    fn stock_launch_accepts_played_defaults_but_excludes_custom_names_and_import_metadata() {
+        let (dir, _guard) = launch_test_directory();
+        let mut profile = launch_test_profile();
+        let clean = serde_json::json!({});
+        assert!(stock_profile(&profile, &dir, &clean));
+        assert!(!stock_profile(&profile, &dir, &serde_json::json!({"catalogPackSlug": "custom"})));
+        assert!(!stock_profile(&profile, &dir, &serde_json::json!({"zeroSeasonalLobbySha256": ARCHIVE_SHA.trim()})));
+        std::fs::create_dir(dir.join("saves")).unwrap();
+        std::fs::write(dir.join("saves/World"), b"keep").unwrap();
+        std::fs::create_dir(dir.join("mods")).unwrap();
+        std::fs::write(dir.join("mods/sodium.jar"), b"existing optimization mod").unwrap();
+        assert!(stock_profile(&profile, &dir, &clean));
+        assert_eq!(std::fs::read(dir.join("saves/World")).unwrap(), b"keep");
+        profile.name = "My build".into();
+        assert!(!stock_profile(&profile, &dir, &clean));
+        profile.name = "Zero Client".into();
+        profile.version = "1.21.4".into();
+        assert!(!stock_profile(&profile, &dir, &clean));
+    }
+
+    #[test]
+    fn registered_lobby_reuse_requires_current_marker_and_required_mods() {
+        let (dir, _guard) = launch_test_directory();
+        let profile = launch_test_profile();
+        let marker = serde_json::json!({"zeroSeasonalLobbySha256": ARCHIVE_SHA.trim()});
+        std::fs::create_dir(dir.join("mods")).unwrap();
+        for path in EXPECTED_MODS.iter().chain(std::iter::once(&"mods/Zero-Client-Game-Menu-1.21.11.jar")) {
+            std::fs::write(dir.join(path), b"already installed").unwrap();
+        }
+        assert!(installed_lobby(&profile, &dir, &marker));
+        assert!(!installed_lobby(&profile, &dir, &serde_json::json!({})));
+        std::fs::write(dir.join("mods/extra.jar"), b"custom").unwrap();
+        assert!(!installed_lobby(&profile, &dir, &marker));
+        std::fs::remove_file(dir.join("mods/extra.jar")).unwrap();
+        std::fs::remove_file(dir.join(EXPECTED_MODS[0])).unwrap();
+        assert!(!installed_lobby(&profile, &dir, &marker));
+    }
 
     #[test]
     fn validates_bundled_data_and_refuses_modified_zip() {

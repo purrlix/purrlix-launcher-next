@@ -181,7 +181,7 @@
     ],
     "publisher": "Zero Client",
     "homepage": "https://github.com/purrlix/purrlix-launcher-next",
-    "copyright": "Derived from Purrlix Launcher (GPL-3.0-only). See NOTICE.",
+    "copyright": "GPL-3.0-only. See NOTICE for upstream attribution.",
     "category": "Game",
     "shortDescription": "Zero Client for Minecraft Java",
     "longDescription": "Independent launcher for Minecraft Java, based on the GPL-licensed Purrlix Launcher code.",

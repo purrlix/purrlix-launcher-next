@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { requestWardrobeSkins, requestWardrobeSlot } from '../lib/purrlixWardrobe'
 import { tx, useLocale, useMarketOffers, useT } from '../i18n'
@@ -24,6 +24,7 @@ import { LOADER_NAME, fmtN, fmtPlaytime } from '../lib/format'
 import { VIDEOS } from '../lib/wallpaper'
 import { hasTauri } from '../ipc/tauri'
 import { useProfiles } from '../state/profiles'
+import { uiChoice } from '../state/confirm'
 import { selectBuildForPlay, selectInstalledBuildForPlay } from '../state/playBuild'
 import { ZERO_DEFAULT_BUILD_NAME, ZERO_DEFAULT_LOADER, ZERO_DEFAULT_VERSION, zeroHomeBuild } from '../lib/zeroDefaultBuild'
 import { useLobby } from '../state/lobbyMode'
@@ -32,7 +33,7 @@ import { playMode } from '../lib/lobbyPlay'
 import { usePackUpdateHint } from '../lib/packUpdateHint'
 import { usePremiumBuild } from '../lib/premiumBuild'
 import { useWallpaper } from '../state/wallpaper'
-import { convertFileSrc, createProfile, installZeroSeasonalLobby, pickWallpaper } from '../ipc/commands'
+import { convertFileSrc, createProfile, installZeroSeasonalLobby, pickWallpaper, zeroLobbyForStockProfile } from '../ipc/commands'
 import { openModal, setScreen, showToast, useUi } from '../state/ui'
 import { cancelPrelaunch, launchInProgress, realLaunch, withLaunchPrep } from '../lib/launch'
 import { scheduleLaunchWarm } from '../lib/launchWarm'
@@ -255,6 +256,38 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
       </>
     ) : null
 
+  const decidingZeroLaunch = useRef(false)
+
+  async function launchExistingZeroBuild(name: string) {
+    if (decidingZeroLaunch.current || launchInProgress()) return
+    decidingZeroLaunch.current = true
+    try {
+      const target = await zeroLobbyForStockProfile(name).catch(() => null)
+      if (!on || launchInProgress()) return
+      if (!target || target.kind === 'unchanged') {
+        void realLaunch(name)
+        return
+      }
+      const choice = await uiChoice(
+        target.kind === 'installed'
+          ? 'Launch the 3D Game Menu using its separate Fabric 1.21.11 build? Your original build and saves stay unchanged.'
+          : 'Set up and launch the 3D Game Menu for Fabric 1.21.11? This downloads 127 MiB and creates a separate build. Your original build and saves stay unchanged.',
+        { title: 'Zero Client 3D Game Menu', confirmLabel: target.kind === 'installed' ? 'Launch 3D Lobby' : 'Set up and Launch', altLabel: 'Play original', cancelLabel: 'Cancel', danger: false },
+      )
+      if (launchInProgress()) return
+      if (choice === 'alt') {
+        void realLaunch(name)
+      } else if (choice === 'yes') {
+        if (target.kind === 'installed') {
+          selectInstalledBuildForPlay(target.profile)
+          void realLaunch(target.profile.name)
+        } else prepareZeroBuild(true, true)
+      }
+    } finally {
+      decidingZeroLaunch.current = false
+    }
+  }
+
   function prepareZeroBuild(seasonal: boolean, launch: boolean) {
     if (!hasTauri() || launchInProgress()) return
     const title = seasonal ? 'Zero Client · 3D Lobby' : ZERO_DEFAULT_BUILD_NAME
@@ -315,7 +348,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
                     showToast('Minecraft starts from the Windows desktop app.', 'error')
                     return
                   }
-                  if (localBuild) { void realLaunch(localBuild.name); return }
+                  if (localBuild) { void launchExistingZeroBuild(localBuild.name); return }
                   prepareZeroBuild(includeSeasonalLobby, true)
                   return
                 }

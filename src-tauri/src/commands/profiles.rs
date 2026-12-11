@@ -640,6 +640,11 @@ pub async fn import_pack_file(app: tauri::AppHandle, path: Option<String>) -> Re
 }
 
 #[tauri::command]
+pub async fn zero_lobby_for_stock_profile(profile: String) -> Result<engine::ZeroLobbyLaunch, String> {
+    super::blocking(move || Ok(engine::zero_lobby_for_stock_profile(&profile))).await
+}
+
+#[tauri::command]
 pub async fn install_zero_seasonal_lobby(app: tauri::AppHandle) -> Result<engine::Profile, String> {
     engine::begin_launch().run(engine::install_zero_seasonal_lobby(app)).await
 }

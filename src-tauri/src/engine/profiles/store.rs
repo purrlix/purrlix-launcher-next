@@ -114,7 +114,7 @@ fn mend_loader_version_ids(all: &mut [Profile]) -> bool {
 
 pub(crate) fn profiles_path() -> PathBuf { data_dir().join("profiles.json") }
 
-fn read_profiles_file() -> Vec<Profile> {
+pub(super) fn read_profiles_file() -> Vec<Profile> {
     let path = profiles_path();
     let Ok(bytes) = std::fs::read(&path) else { return Vec::new() };
     let (list, broken) = parse_profiles(&bytes);

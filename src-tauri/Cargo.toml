@@ -2,7 +2,7 @@
 name = "purrlix-launcher"
 version = "2.0.0"
 description = "Zero Client for Minecraft Java"
-authors = ["Purrlix Launcher contributors"]
+authors = ["Zero Client contributors"]
 edition = "2021"
 license = "GPL-3.0-only"
 
