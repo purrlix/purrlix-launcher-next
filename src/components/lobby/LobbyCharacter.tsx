@@ -42,6 +42,7 @@ import { PURRLIX_CAPE_URL, type LocalLook } from '../../lib/purrlixWardrobe'
 import { usePurrlixLocalLook } from '../../lib/usePurrlixLocalLook'
 import { setScreen } from '../../state/ui'
 import { onRenderGate, renderLive } from '../../lib/renderGate'
+import { attachPreviewBudget } from '../../lib/previewBudget'
 import {
   IDLE_SHOW,
   SHOP_LIGHT,
@@ -343,6 +344,7 @@ export function LobbyCharacter({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<SkinViewEngine | null>(null)
+  const previewBudget = useRef<ReturnType<typeof attachPreviewBudget> | null>(null)
   const activeId = useAccounts((s) => s.active)
   // Сессия Millida поднимается из хранилища уже после первого кадра, а лобби
   // монтируется сразу: без этой зависимости образ читался «без входа» и вещи
@@ -736,6 +738,8 @@ export function LobbyCharacter({
     if (shop) engine.setPlayerYaw(SHOP_YAW)
     else if (purrlixLobby) engine.setStageYaw(localYaw.current)
     viewerRef.current = engine
+    const stage = stageRef.current
+    if (purrlixLobby && stage) previewBudget.current = attachPreviewBudget(stage, engine)
     // Только в разработке: замер «персонаж не сдвигается» (scripts/лобби) читает
     // движок отсюда. В сборку не попадает.
     if (import.meta.env.DEV) (window as unknown as { __lobbyEngine?: SkinViewEngine }).__lobbyEngine = engine
@@ -744,6 +748,8 @@ export function LobbyCharacter({
     engine.start()
     return () => {
       canvas.removeEventListener('webglcontextlost', onLost)
+      previewBudget.current?.dispose()
+      previewBudget.current = null
       viewerRef.current = null
       // Ссылка для замеров не должна держать снесённую сцену с её холстом.
       if (import.meta.env.DEV) {
@@ -1046,6 +1052,7 @@ export function LobbyCharacter({
         clearTimeout(timer)
         busyRef.current = true
         e.setAnimation(m3d.createSkinAnimation('wave'))
+        previewBudget.current?.boost(3770)
         if (stageRef.current) stageRef.current.dataset.lobbyEmote = 'wave'
         timer = setTimeout(() => {
           busyRef.current = false

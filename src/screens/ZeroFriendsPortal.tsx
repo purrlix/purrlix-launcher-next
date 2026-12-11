@@ -3,6 +3,8 @@ import { tauri } from '../ipc/tauri'
 import { PurrlixFriendChat } from './PurrlixFriendChat'
 import { useAccounts } from '../state/accounts'
 import { rememberZeroProfile } from '../components/ZeroSignIn'
+import { liveInterval } from '../lib/liveInterval'
+import { renderLive } from '../lib/renderGate'
 
 const PORTAL = 'https://zeroclient.bond/friends'
 const ACTIVATE = 'https://zeroclient.bond/activate'
@@ -30,12 +32,14 @@ export function ZeroFriendsPortal() {
         .then((value) => { if (active) { setProfile(value); rememberZeroProfile(value) } })
         .catch(() => {})
     }
-    refresh()
-    const timer = window.setInterval(refresh, 30_000)
+    // Refresh the passive profile badge only while the launcher is being used.
+    // The separate, user-started browser sign-in poll must still run in the background.
+    if (renderLive()) refresh()
+    const stopRefresh = liveInterval(refresh, 30_000)
     return () => {
       active = false
       mounted.current = false
-      window.clearInterval(timer)
+      stopRefresh()
       const pending = current.current
       current.current = null
       if (pending) void desktop.core.invoke('zero_account_cancel', { generation: pending.generation }).catch(() => {})

@@ -7,6 +7,8 @@ import type { LocalLook } from '../../lib/purrlixWardrobe'
 import { loadWardrobeCape, mountLocalCosmetics } from '../../lib/purrlixCosmeticModel'
 import { loadMine3d, type Mine3dModule } from '../../lib/mine3d'
 import type { SkinViewEngine } from '../../vendor/mine3d'
+import { attachPreviewBudget } from '../../lib/previewBudget'
+import { onRenderGate, renderLive } from '../../lib/renderGate'
 
 export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face, remote }: {
   skin: string; slim: boolean; worn: LocalLook; emoteRun: number; face: 'front' | 'back'; remote?: RemoteCosmetic | null
@@ -14,6 +16,7 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face, remote 
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<SkinViewEngine | null>(null)
+  const previewBudget = useRef<ReturnType<typeof attachPreviewBudget> | null>(null)
   const drag = useRef<{ x: number; yaw: number } | null>(null)
   const yaw = useRef(0)
   const [ready, setReady] = useState<Mine3dModule | null>(null)
@@ -25,10 +28,12 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face, remote 
     let alive = true
     let instance: SkinViewEngine | null = null
     let observer: ResizeObserver | undefined
+    let offGate: (() => void) | undefined
+    let canDraw = true
     const el = canvas.current
     const frame = stage.current
     if (!el || !frame) return
-    const lose = (e: Event) => { e.preventDefault(); instance?.stop(); setLost(true) }
+    const lose = (e: Event) => { e.preventDefault(); canDraw = false; instance?.stop(); setLost(true) }
     el.addEventListener('webglcontextlost', lose)
     void loadMine3d().then((module) => {
       if (!alive) return
@@ -49,12 +54,22 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face, remote 
       }
       instance.setStageYaw(yaw.current)
       instance.setContactShadowVisible(true)
-      instance.start()
+      previewBudget.current = attachPreviewBudget(frame, instance)
+      const sync = () => {
+        if (!instance || !canDraw) return
+        if (renderLive()) instance.start()
+        else instance.stop()
+      }
+      offGate = onRenderGate(sync)
+      sync()
       setReady(module)
     }).catch(() => { if (alive) setLost(true) })
     return () => {
       alive = false
       observer?.disconnect()
+      offGate?.()
+      previewBudget.current?.dispose()
+      previewBudget.current = null
       el.removeEventListener('webglcontextlost', lose)
       engine.current = null
       instance?.dispose()
@@ -109,6 +124,7 @@ export function PurrlixWardrobeStage({ skin, slim, worn, emoteRun, face, remote 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const view = engine.current
     setPlaying(true)
+    previewBudget.current?.boost(2300)
     view?.setAnimation(ready?.createSkinAnimation('wave') ?? null)
     const done = setTimeout(() => {
       view?.setAnimation(ready?.createSkinAnimation('idle') ?? null)

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { zeroWardrobeEquip, zeroWardrobeMe } from '../ipc/commands'
+import { liveInterval } from './liveInterval'
+import { renderLive } from './renderGate'
 import { resolveWardrobeSnapshot, type SharedWardrobeSlot, type WardrobeSnapshot } from './zeroCatalog'
 
 type LinkState = 'idle' | 'checking' | 'ready' | 'signed-out' | 'unavailable'
@@ -47,17 +49,22 @@ export function useWardrobeSync(enabled: boolean) {
     save(null)
     setState(enabled ? 'checking' : 'idle')
     if (!enabled) return
-    const poll = () => { if (!document.hidden) void refresh() }
+    let lastRead = -Infinity
+    const poll = () => {
+      if (!renderLive() || performance.now() - lastRead < 1_000) return
+      lastRead = performance.now()
+      void refresh()
+    }
     poll()
-    const timer = window.setInterval(poll, 25_000)
+    const stopPoll = liveInterval(poll, 25_000)
+    // Keep a visible-window refresh after switching apps. A render-gate resume
+    // can arrive in the same event, so coalesce the two passive reads.
     window.addEventListener('focus', poll)
-    document.addEventListener('visibilitychange', poll)
     return () => {
       ++epoch.current
       live.current = false
-      window.clearInterval(timer)
+      stopPoll()
       window.removeEventListener('focus', poll)
-      document.removeEventListener('visibilitychange', poll)
     }
   }, [enabled, refresh, save])
 

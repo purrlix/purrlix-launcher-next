@@ -89,7 +89,9 @@ export function LobbyFigure({ purrlix = false }: { purrlix?: boolean }) {
   // Код 3D и образ — с первого кадра лобби, а не после простоя: когда сцене разрешат собраться
   // (lib/lazy3d), ждать останется только WebGL. Повтор с теми же ником и входом ничего не делает.
   useEffect(() => {
-    if (!allowed || keep.shown) return
+    // Local Zero Client shows its flat stand first. Start WebGL only if the
+    // player stays on Home long enough for the keeper's idle check.
+    if (purrlix || !allowed || keep.shown) return
     const preload = () => {
       loadMine3d().catch(noted('lobby-preload'))
       import('./LobbyCharacter').then((m) => m.prefetchLobbyLook(nick, signedIn), noted('lobby-preload'))
@@ -98,7 +100,7 @@ export function LobbyFigure({ purrlix = false }: { purrlix?: boolean }) {
     if (quiet !== null) return whenIdle(preload, quiet, MAX_WAIT_MS)
     const raf = requestAnimationFrame(preload)
     return () => cancelAnimationFrame(raf)
-  }, [allowed, nick, signedIn])
+  }, [allowed, nick, signedIn, purrlix])
 
   // Снимок прошлой сцены (на слабом ПК его не бывает — сцены нет).
   useEffect(() => {
