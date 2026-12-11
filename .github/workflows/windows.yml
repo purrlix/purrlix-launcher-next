@@ -3,7 +3,7 @@ name: Zero Client Windows
 on:
   workflow_dispatch:
   push:
-    branches: [main, ci/zero-seasonal-social, ci/zero-seasonal-integrated]
+    branches: [main, ci/zero-seasonal-social, ci/zero-seasonal-integrated, ci/zero-auto-lobby]
     paths-ignore: ['.github/workflows/windows.yml', '.github/workflows/bootstrap.yml']
 
 permissions:
