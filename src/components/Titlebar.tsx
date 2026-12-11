@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 import { tauri } from '../ipc/tauri'
 import { showToast } from '../state/ui'
@@ -28,15 +29,16 @@ function windowAction(
 /// buttons exist only on the frameless Windows and Linux windows.
 const IS_MAC = typeof navigator !== 'undefined' && /mac/i.test(navigator.userAgent)
 
-export function Titlebar() {
+export function Titlebar({ navigation }: { navigation?: ReactNode }) {
   const t = useT()
   return (
-    <div className={'titlebar' + (IS_MAC ? ' mac' : '')}>
+    <div className={'titlebar' + (IS_MAC ? ' mac' : '') + (navigation ? ' zero-integrated-title' : '')}>
       <div className="tb-drag" data-tauri-drag-region="" style={{ flex: 1 }}></div>
       <div className="tb-center">
         <img src="/zero/mark.png" alt="" style={{ width: '22px', height: '22px', borderRadius: '6px' }} />
         <span className="tb-name">ZERO CLIENT</span>
       </div>
+      {navigation}
       {IS_MAC ? null : (
         <div className="tb-btns">
           <button

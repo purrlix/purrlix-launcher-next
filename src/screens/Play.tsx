@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Icon } from '../components/Icon'
-import { PxIcon } from '../components/PxIcon'
 import { requestWardrobeSkins, requestWardrobeSlot } from '../lib/purrlixWardrobe'
-import { PurrlixExploreIcon } from '../components/lobby/PurrlixExploreIcon'
 import { tx, useLocale, useMarketOffers, useT } from '../i18n'
 import { BuildIcon } from '../components/playhub/BuildIcon'
 import { Installs } from '../components/Installs'
 import { RunningGames } from '../components/lobby/RunningGames'
 import { LobbyFigure } from '../components/lobby/LobbyFigure'
-import { ZeroOutpost } from '../components/lobby/ZeroOutpost'
 import { EmoteBubble } from '../components/lobby/EmoteBubble'
 import { PartyBar } from '../components/lobby/PartyBar'
 import { PartyPanel } from '../components/lobby/PartyPanel'
@@ -27,9 +24,8 @@ import { LOADER_NAME, fmtN, fmtPlaytime } from '../lib/format'
 import { VIDEOS } from '../lib/wallpaper'
 import { hasTauri } from '../ipc/tauri'
 import { useProfiles } from '../state/profiles'
-import { selectInstalledBuildForPlay } from '../state/playBuild'
+import { selectBuildForPlay, selectInstalledBuildForPlay } from '../state/playBuild'
 import { ZERO_DEFAULT_BUILD_NAME, ZERO_DEFAULT_LOADER, ZERO_DEFAULT_VERSION, zeroHomeBuild } from '../lib/zeroDefaultBuild'
-import { useAccounts } from '../state/accounts'
 import { useLobby } from '../state/lobbyMode'
 import type { LobbyMode } from '../state/lobbyMode'
 import { playMode } from '../lib/lobbyPlay'
@@ -37,7 +33,7 @@ import { usePackUpdateHint } from '../lib/packUpdateHint'
 import { usePremiumBuild } from '../lib/premiumBuild'
 import { useWallpaper } from '../state/wallpaper'
 import { convertFileSrc, createProfile, pickWallpaper } from '../ipc/commands'
-import { setScreen, showToast, useUi } from '../state/ui'
+import { openModal, setScreen, showToast, useUi } from '../state/ui'
 import { cancelPrelaunch, launchInProgress, realLaunch, withLaunchPrep } from '../lib/launch'
 import { scheduleLaunchWarm } from '../lib/launchWarm'
 import { playButtonState } from '../lib/launchView'
@@ -62,6 +58,7 @@ import '../styles/pixel/retention.css'
 import '../styles/pixel/party.css'
 import { TIERS_SECTION_PUBLIC } from '../lib/tiersSection'
 import { liveInterval } from '../lib/liveInterval'
+import { zeroSeason } from '../lib/zeroSeason'
 
 /* Разделы на лобби, как в Brawl Stars: у каждого ровно один вход (владелец
    23.09.2026: «всё дублируется»). Режимы и каталог открывает плашка «Что
@@ -95,7 +92,6 @@ function ModeReel() {
 export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boolean }) {
   const t = useT()
   const profiles = useProfiles((s) => s.profiles)
-  const playerName = useAccounts((s) => (s.list.find((a) => a.id === s.active) || s.list[0])?.nick)
   const picked = useLobby((s) => s.picked)
   const lobbyServers = useLobby((s) => s.servers)
   const loadLobby = useLobby((s) => s.load)
@@ -258,138 +254,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
       </>
     ) : null
 
-  return (
-    <section className={'screen lobby' + (localOnly ? ' purrlix-local-lobby' : '') + (social ? ' lobby-social' : '') + (on ? ' on' : '')} id="s-play">
-      <div className="hero-live-wrap lobby-wrap">
-      <div
-        className="hero-live"
-        id="heroLive"
-        ref={hero.wrapRef}
-        onMouseMove={hero.onMouseMove}
-        onMouseLeave={hero.onMouseLeave}
-      >
-        {!localOnly && <><PixelField on={on} /><LobbyAmbience on={on} /></>}
-
-      </div>
-      {localOnly && <ZeroOutpost active={on} />}
-      <LobbyFigure purrlix={localOnly} />
-      {!localOnly && <PartyBar on={on} />}
-      {!localOnly && <EmoteBubble />}
-      {/* Баннер справа виден всем, и новичкам тоже: реклама на самом видном месте (владелец 11.10.2026). */}
-      {!localOnly && (social ? <PartyPanel on={on} mode={mode} modeTitle={modeTitle} /> : <Recommend on={on} />)}
-      {/* Левый край — как в Brawl Stars: крупный сундук и под ним разделы.
-          Боковой полосы на главной нет (владелец 23.09.2026). */}
-      {/* Ежедневный бонус живёт в магазине (правка владельца 21:43): плитки
-          бонуса нет, у «Магазина» «!», пока бонус не забран. */}
-      {/* Плитки остаются и в пати (владелец 12.10.2026: «не убирай элементы, вместо баннера — виджет пати»). */}
-      <div className="lobby-left">
-        <nav className="lobby-nav" aria-label={t('Разделы')}>
-          {!localOnly && <HubTile kind="shop" />}
-          {!localOnly && TIERS_SECTION_PUBLIC && <HubTile kind="pvp" />}
-          {!localOnly && <HubTile kind="wardrobe" />}
-          {!localOnly && <HubTile kind="server" />}
-          {!localOnly && <ServersTile on={!!on} />}
-          {localOnly && <>
-            <div className="purrlix-home-greeting">
-              <p><i /> ZERO CLIENT</p>
-              <h1>{playerName ? `Welcome, ${playerName}` : 'Welcome back'}</h1>
-              <span>Choose a build, make it yours, and jump in.</span>
-            </div>
-            <div className="purrlix-home-shortcuts" role="group" aria-label="Lobby shortcuts">
-              <span className="purrlix-home-shortcuts-title">Explore</span>
-              <button type="button" className="btn secondary purrlix-home-action" onClick={() => setScreen('mods')}>
-                <span className="purrlix-action-icon" data-tone="mint"><PurrlixExploreIcon kind="mods" /></span>
-                <span><b>Mods</b><small>Find mods for your build</small></span><Icon id="i-chev-r" />
-              </button>
-              <button type="button" className="btn secondary purrlix-home-action" onClick={() => setScreen('myservers')}>
-                <span className="purrlix-action-icon" data-tone="rose"><PurrlixExploreIcon kind="servers" /></span>
-                <span><b>Servers</b><small>Browse or copy an IP</small></span><Icon id="i-chev-r" />
-              </button>
-            </div>
-          </>}
-        </nav>
-      </div>
-      {/* Кнопки пати стоят над «Играть» всегда: «Найти пати» на том же месте становится «Отменой». */}
-      {localOnly && (
-        <nav className="zero-home-wardrobe-links" aria-label="Character shortcuts">
-          <button type="button" className="btn secondary purrlix-home-action" onClick={() => {
-            requestWardrobeSlot('back')
-            setScreen('skins')
-          }}>
-            <span className="purrlix-action-icon"><PurrlixExploreIcon kind="wardrobe" /></span>
-            <span><b>Cosmetics</b><small>Wings, capes &amp; more</small></span><Icon id="i-chev-r" />
-          </button>
-          <button type="button" className="btn secondary purrlix-home-action" onClick={() => {
-            requestWardrobeSkins()
-            setScreen('skins')
-          }}>
-            <span className="purrlix-action-icon zero-home-skin-icon"><PxIcon name="ws-skin" /></span>
-            <span><b>Skins</b><small>Change your skin</small></span><Icon id="i-chev-r" />
-          </button>
-        </nav>
-      )}
-      <div className="lobby-who">
-        {!localOnly && <LobbyChips on={on} />}
-      </div>
-
-      <div className={'lobby-side' + (dayZero ? ' day0' : '')}>
-        {/* Downloads sit above the play card: in the window corner they covered
-            the card on narrow screens. */}
-        <Installs inLobby />
-        <RunningGames />
-        {/* Над рядом — подпись и мелкие действия сборки; сам ряд — плашка
-            режима и «Играть» одной высоты, как в Brawl Stars. */}
-        <div className="lobby-side-top">
-          <span />
-          <span className="lobby-tools" />
-        </div>
-        <div className="lobby-row">
-          {/* OneBlock в лобби убран (владелец 24.09.2026, 07:26: «пока убираем»). */}
-          {/* Плашка ведёт в каталог режимов, «Играть» — только запуск. */}
-          <button
-            className="lobby-mode"
-            data-sound="open"
-            data-track="today"
-            data-section="today"
-            data-src="today"
-            data-kind={mode?.kind}
-            data-id={modeId}
-            data-private={mode?.kind === 'build' ? '' : undefined}
-            onClick={() => setScreen(localOnly ? 'builds' : 'playhub')}
-          >
-            {/* Панель на всю ширину (правка владельца 22:44): крупная обложка
-                меняется раз в пару секунд — «загляни, может найдёшь интереснее». */}
-            <span className={'lobby-mode-card' + (cardKind ? ' kind-' + cardKind : ' empty')}>
-              <span className="lobby-mode-art">
-                {mode && !partyOther ? modeArt : null}
-                <span className={'lobby-mode-reelbox' + (mode && !partyOther ? ' under' : '')}>
-                  {localOnly ? <img src="/zero/mark.png" className="lobby-mode-reel zero-home-build-mark" alt="" /> : <ModeReel />}
-                </span>
-                {modeTag && !partyOther ? <span className="mode-tile-tag">{modeTag}</span> : null}
-              </span>
-              <span className="lobby-mode-body">
-                <span className="lobby-mode-lab">{partyGoes ? t('Пати идёт') : dayZero && !chosen ? t('Начни отсюда') : t('Сегодня играем')}</span>
-                <b>{partyGoes || modeTitle}</b>
-                {modeMeta && !partyOther ? <span className="meta">{modeMeta}</span> : null}
-                <span className="lobby-mode-change">
-                  {localOnly ? 'Change modpack' : t('Сменить сборку')}
-                  <Icon id="i-chev-r" />
-                </span>
-                {packUpdate ? (
-                  <span className="meta" id="lobbyPackUpdate">
-                    <span className="hero-num">
-                      <Icon id="i-download" />
-                      {t('Доступно обновление сборки')}
-                    </span>
-                  </span>
-                ) : null}
-              </span>
-            </span>
-          </button>
-          {/* Кнопка запуска стоит на постоянном месте и видна на первом кадре:
-              наведение её не вызывает и не прячет (антипаттерн Modrinth). */}
-          <div className="play-col">
-          {btn.kind === 'stop' ? (
+  const playControl = btn.kind === 'stop' ? (
             <button
               className="btn lg stop"
               id="playBtn"
@@ -469,7 +334,7 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
                     </>
                   ) : (
                     <>
-                      {t('Играть')}
+                      {localOnly ? 'Launch' : t('Играть')}
                       {/* Наиграно по всем сборкам — всегда, с нуля, со ступенью
                           (владелец 06.10.2026: часы — повод похвастаться). */}
                       <span className="play-hours">
@@ -491,7 +356,158 @@ export function Play({ on, localOnly = false }: { on: boolean; localOnly?: boole
                 </span>
               </span>
             </button>
-          )}
+          )
+
+  if (localOnly) {
+    const railProfiles = [...(localBuild ? [localBuild] : []), ...profiles.filter((profile) => profile !== localBuild && zeroHomeBuild(profiles, profile.name)?.name === profile.name)].slice(0, localBuild ? 3 : 2)
+    const version = localBuild?.version || ZERO_DEFAULT_VERSION
+    const loader = localBuild ? LOADER_NAME(localBuild) : 'Fabric'
+    const season = zeroSeason(new Date())
+    const scene = '/zero/seasons/' + season + '.webp'
+    const artwork = (v: string) =>
+      /^\d+(?:\.\d+){1,2}$/.test(v) && REEL.includes('/versions/' + v + '.webp')
+        ? '/versions/' + v + '.webp'
+        : '/zero/aurora-outpost.webp'
+    return (
+      <section className={'screen zero-stage' + (on ? ' on' : '')} id="s-play">
+        <div className="zero-stage-art" data-season={season} aria-hidden="true" />
+        {on && <img className="zero-stage-backdrop" src={scene} alt="" aria-hidden="true" decoding="async" fetchPriority="high" />}
+        <div className="zero-stage-content">
+          <div className="zero-stage-hero">
+            <div className="zero-stage-kicker"><span /> JAVA EDITION</div>
+            <h1>{version} {loader}</h1>
+            <p>{localBuild?.name || 'Zero Client'} <span>·</span> {localBuild ? 'Installed build' : 'Ready to set up'}</p>
+            <div className="zero-stage-actions">
+              <div className="play-col">{playControl}</div>
+              <button type="button" className="zero-icon-button" aria-label="Launcher settings" onClick={() => setScreen('settings')}><Icon id="i-settings" /></button>
+            </div>
+            <div className="zero-stage-shortcuts">
+              <button type="button" onClick={() => { requestWardrobeSlot('back'); setScreen('skins') }}>Cosmetics</button>
+              <button type="button" onClick={() => { requestWardrobeSkins(); setScreen('skins') }}>Skins</button>
+              <button type="button" title="Choose the seasonal .mrpack to import a separate build" onClick={() => openModal('impModal')}>Import 3D lobby pack</button>
+            </div>
+          </div>
+          <div className="zero-stage-transfers"><Installs inLobby /><RunningGames /></div>
+          <div className="zero-stage-rail" role="group" aria-label="Play versions">
+            {!localBuild && (
+              <button type="button" aria-pressed="true" className="zero-build-cover" onClick={() => setScreen('builds')}>
+                <img src={artwork(ZERO_DEFAULT_VERSION)} alt="" decoding="async" />
+                <span><small>RECOMMENDED</small><b>{ZERO_DEFAULT_VERSION} Fabric</b></span>
+              </button>
+            )}
+            {railProfiles.map((profile, index) => (
+              <button type="button" key={profile.name} className="zero-build-cover" data-cover={index % 3} aria-pressed={profile.name === localBuild?.name}
+                onClick={() => selectBuildForPlay(profile.name)}>
+                <img src={artwork(profile.version)} alt="" decoding="async" />
+                <span className="zero-cover-icon"><BuildIcon icon={profile.icon} name={profile.name} size={32} /></span>
+                <span><small>{profile.version} · {LOADER_NAME(profile)}</small><b>{profile.name}</b></span>
+              </button>
+            ))}
+            <button type="button" className="zero-rail-all" onClick={() => setScreen('builds')}>
+              <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">{[6,16,26].flatMap(x => [6,16,26].map(y => <circle key={x + '-' + y} cx={x} cy={y} r="2" />))}</svg>
+              <span>All builds</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section className={'screen lobby' + (localOnly ? ' purrlix-local-lobby' : '') + (social ? ' lobby-social' : '') + (on ? ' on' : '')} id="s-play">
+      <div className="hero-live-wrap lobby-wrap">
+      <div
+        className="hero-live"
+        id="heroLive"
+        ref={hero.wrapRef}
+        onMouseMove={hero.onMouseMove}
+        onMouseLeave={hero.onMouseLeave}
+      >
+        {!localOnly && <><PixelField on={on} /><LobbyAmbience on={on} /></>}
+
+      </div>
+      <LobbyFigure purrlix={localOnly} />
+      {!localOnly && <PartyBar on={on} />}
+      {!localOnly && <EmoteBubble />}
+      {/* Баннер справа виден всем, и новичкам тоже: реклама на самом видном месте (владелец 11.10.2026). */}
+      {!localOnly && (social ? <PartyPanel on={on} mode={mode} modeTitle={modeTitle} /> : <Recommend on={on} />)}
+      {/* Левый край — как в Brawl Stars: крупный сундук и под ним разделы.
+          Боковой полосы на главной нет (владелец 23.09.2026). */}
+      {/* Ежедневный бонус живёт в магазине (правка владельца 21:43): плитки
+          бонуса нет, у «Магазина» «!», пока бонус не забран. */}
+      {/* Плитки остаются и в пати (владелец 12.10.2026: «не убирай элементы, вместо баннера — виджет пати»). */}
+      <div className="lobby-left">
+        <nav className="lobby-nav" aria-label={t('Разделы')}>
+          {!localOnly && <HubTile kind="shop" />}
+          {!localOnly && TIERS_SECTION_PUBLIC && <HubTile kind="pvp" />}
+          {!localOnly && <HubTile kind="wardrobe" />}
+          {!localOnly && <HubTile kind="server" />}
+          {!localOnly && <ServersTile on={!!on} />}
+        </nav>
+      </div>
+      {/* Кнопки пати стоят над «Играть» всегда: «Найти пати» на том же месте становится «Отменой». */}
+      <div className="lobby-who">
+        {!localOnly && <LobbyChips on={on} />}
+      </div>
+
+      <div className={'lobby-side' + (dayZero ? ' day0' : '')}>
+        {/* Downloads sit above the play card: in the window corner they covered
+            the card on narrow screens. */}
+        <Installs inLobby />
+        <RunningGames />
+        {/* Над рядом — подпись и мелкие действия сборки; сам ряд — плашка
+            режима и «Играть» одной высоты, как в Brawl Stars. */}
+        <div className="lobby-side-top">
+          <span />
+          <span className="lobby-tools" />
+        </div>
+        <div className="lobby-row">
+          {/* OneBlock в лобби убран (владелец 24.09.2026, 07:26: «пока убираем»). */}
+          {/* Плашка ведёт в каталог режимов, «Играть» — только запуск. */}
+          <button
+            className="lobby-mode"
+            data-sound="open"
+            data-track="today"
+            data-section="today"
+            data-src="today"
+            data-kind={mode?.kind}
+            data-id={modeId}
+            data-private={mode?.kind === 'build' ? '' : undefined}
+            onClick={() => setScreen(localOnly ? 'builds' : 'playhub')}
+          >
+            {/* Панель на всю ширину (правка владельца 22:44): крупная обложка
+                меняется раз в пару секунд — «загляни, может найдёшь интереснее». */}
+            <span className={'lobby-mode-card' + (cardKind ? ' kind-' + cardKind : ' empty')}>
+              <span className="lobby-mode-art">
+                {mode && !partyOther ? modeArt : null}
+                <span className={'lobby-mode-reelbox' + (mode && !partyOther ? ' under' : '')}>
+                  {localOnly ? <img src="/zero/mark.png" className="lobby-mode-reel zero-home-build-mark" alt="" /> : <ModeReel />}
+                </span>
+                {modeTag && !partyOther ? <span className="mode-tile-tag">{modeTag}</span> : null}
+              </span>
+              <span className="lobby-mode-body">
+                <span className="lobby-mode-lab">{partyGoes ? t('Пати идёт') : dayZero && !chosen ? t('Начни отсюда') : t('Сегодня играем')}</span>
+                <b>{partyGoes || modeTitle}</b>
+                {modeMeta && !partyOther ? <span className="meta">{modeMeta}</span> : null}
+                <span className="lobby-mode-change">
+                  {localOnly ? 'Change modpack' : t('Сменить сборку')}
+                  <Icon id="i-chev-r" />
+                </span>
+                {packUpdate ? (
+                  <span className="meta" id="lobbyPackUpdate">
+                    <span className="hero-num">
+                      <Icon id="i-download" />
+                      {t('Доступно обновление сборки')}
+                    </span>
+                  </span>
+                ) : null}
+              </span>
+            </span>
+          </button>
+          {/* Кнопка запуска стоит на постоянном месте и видна на первом кадре:
+              наведение её не вызывает и не прячет (антипаттерн Modrinth). */}
+          <div className="play-col">
+          {playControl}
           {/* В пати — выход вместо сундука (владелец 11.10.2026): без него, когда
               зашли незнакомцы и не жмут «Готов», уйти можно было только из меню на
               фигурке, которое не находят. Соло — на том же месте сундук. */}

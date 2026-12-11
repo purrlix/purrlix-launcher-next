@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { tauri } from '../ipc/tauri'
+import { openUrl } from '../ipc/commands'
 import { PurrlixFriendChat } from './PurrlixFriendChat'
 import { useAccounts } from '../state/accounts'
 import { rememberZeroProfile } from '../components/ZeroSignIn'
@@ -12,7 +13,7 @@ type Profile = { handle: string; display_name: string | null; friend_code: strin
 type Prompt = { generation: number; user_code: string; expires_in: number; interval: number }
 type Poll = { state: 'wait'; retry_after_ms: number } | { state: 'expired' } | { state: 'ready'; profile: Profile }
 
-export function ZeroFriendsPortal() {
+export function ZeroFriendsPortal({ compact = false }: { compact?: boolean }) {
   const desktop = tauri()
   const gameNick = useAccounts((state) => state.list.find((account) => account.id === state.active)?.nick)
   const [showCode, setShowCode] = useState(false)
@@ -133,6 +134,22 @@ export function ZeroFriendsPortal() {
   const identity = profile?.display_name || profile?.handle
   const differentNames = gameNick && profile && gameNick.toLowerCase() !== profile.handle.toLowerCase()
   const openFriends = () => open('open_zero_account_portal', PORTAL)
+
+  if (compact && profile) {
+    return (
+      <section className="purrlix-friends zero-social-connected" aria-label="Zero social">
+        <div className="zero-social-identity">
+          <div><strong>{identity}</strong><small>@{profile.handle} · Zero account</small></div>
+          <button type="button" className="zero-social-link" disabled={busy} onClick={() => void logout()}>Switch</button>
+        </div>
+        <PurrlixFriendChat key={profile.handle} handle={profile.handle} onManage={openFriends} compact onGroups={() => {
+          if (!desktop) return
+          void openUrl('https://zeroclient.bond/groups').catch(() => setError('Could not open Groups in your browser.'))
+        }} />
+        {error && <p className="zf-error" role="alert">{error}</p>}
+      </section>
+    )
+  }
 
   return (
     <section className="purrlix-friends" aria-labelledby="zero-friends-title">

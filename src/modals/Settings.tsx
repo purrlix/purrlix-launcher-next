@@ -1419,6 +1419,7 @@ export function Settings({ on, localOnly = false }: { on: boolean; localOnly?: b
     <section className={'screen' + (on ? ' on' : '')} id="s-settings">
       <div className="s2">
         <div className="s2-head">
+          {localOnly && <button className="zero-settings-back" type="button" onClick={() => useUi.getState().setScreen('play')}>← Back to Home</button>}
           <h1 className="s2-title">{t('Настройки')}</h1>
           <label className="input sm s2-search">
             <Icon id="i-search" />

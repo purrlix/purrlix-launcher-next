@@ -102,6 +102,10 @@ export function PurrlixHeaderAccount({ openSettings, settingsOpen }: { openSetti
           <Icon id="i-chev-r" />
         </summary>
         <div className="purrlix-account-pop">
+          <div className="zero-account-intro">
+            <strong>{active?.nick || zero?.display_name || zero?.handle || 'Player'}</strong>
+            <small>{active?.kind === 'microsoft' ? 'Microsoft account' : active ? 'Local game account' : zero ? 'Zero account' : 'No game account'}</small>
+          </div>
           {zero && <small>Zero account · @{zero.handle}</small>}
           {accounts.length > 1 ? accounts.map((a) =>
             <button type="button" key={a.id} className="btn sm secondary" aria-pressed={a.id === active?.id} onClick={() => {
@@ -109,6 +113,7 @@ export function PurrlixHeaderAccount({ openSettings, settingsOpen }: { openSetti
               close()
             }}>{a.nick} · {a.kind === 'microsoft' ? 'Microsoft' : 'Local'}</button>
           ) : null}
+          <button type="button" className="btn sm secondary" onClick={() => { close(); openSettings() }}><Icon id="i-settings" /> Settings</button>
           <button type="button" className="btn sm secondary" onClick={() => { close(); openAccountAdd() }}>Add account</button>
         </div>
       </details>

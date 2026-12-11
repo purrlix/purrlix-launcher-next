@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { bisectTakesCrash } from './state/bisect'
 import { SvgSprite } from './components/SvgSprite'
-import { PurrlixHeaderAccount } from './components/PurrlixHeaderAccount'
 import { ZeroFriendsPortal } from './screens/ZeroFriendsPortal'
 import { Titlebar } from './components/Titlebar'
 import './styles/pixel/zero-shell.css'
@@ -34,6 +33,7 @@ import {
   preloadScreens,
 } from './screens/registry'
 // Раскладка «Классика» — выбор в настройках, у остальных её код не нужен.
+const ZeroDesktopNav = lazy(() => import('./components/ZeroDesktopNav').then((m) => ({ default: m.ZeroDesktopNav })))
 const ClassicSidebar = lazy(() => import('./components/ClassicSidebar').then((m) => ({ default: m.ClassicSidebar })))
 const PurrlixLibrary = lazy(() => import('./screens/PurrlixLibrary').then((m) => ({ default: m.PurrlixLibrary })))
 const InstancePage = lazy(() => import('./modals/InstancePage').then((m) => ({ default: m.InstancePage })))
@@ -1103,39 +1103,29 @@ export function App() {
     return () => document.removeEventListener('keydown', onKey)
   }, [])
 
+  const onNav = (s: ScreenId) => {
+    if (s === 'hosting') track('hosting_open', {})
+    if (s === 'servers') track('rating_open', {})
+    if (s === 'mods') useMods.getState().scopeTo(null)
+    setScreen(s)
+    const c = document.querySelector('.content')
+    if (c) c.scrollTop = 0
+  }
+
   return (
     <>
       <SvgSprite />
       <BootUpdate />
       <Welcome localOnly={!CLOUD_SERVICES} />
-      <div className="window" id="win">
-        <Titlebar />
+      <div className={'window' + (!CLOUD_SERVICES && logged ? ' zero-desktop' : '')} id="win">
+        <Titlebar navigation={!CLOUD_SERVICES && logged ? <Suspense fallback={null}><ZeroDesktopNav screen={screen} navigate={onNav} /></Suspense> : undefined} />
         {CLOUD_SERVICES && <UpdateBanner />}
 
         <Login on={!logged} />
 
         <div className="app" id="scr-app" style={{ display: logged ? 'flex' : 'none' }}>
           {(() => {
-            const onNav = (s: ScreenId) => {
-              if (s === 'hosting') track('hosting_open', {})
-              if (s === 'servers') track('rating_open', {})
-              if (s === 'mods') useMods.getState().scopeTo(null)
-              setScreen(s)
-              const c = document.querySelector('.content')
-              if (c) c.scrollTop = 0
-            }
-            if (!CLOUD_SERVICES) return (
-              <header className="topbar zero-navigation" aria-label="Zero Client navigation" style={{ display: 'flex', gap: 12, alignItems: 'center', paddingInline: 12 }}>
-                <button className={'btn sm ' + (screen === 'play' ? 'primary' : 'secondary')} aria-current={screen === 'play' ? 'page' : undefined} type="button" onClick={() => onNav('play')}>Home</button>
-                <button className={'btn sm ' + (screen === 'builds' ? 'primary' : 'secondary')} aria-current={screen === 'builds' ? 'page' : undefined} type="button" onClick={() => onNav('builds')}>My builds</button>
-                <button className={'btn sm ' + (screen === 'mods' ? 'primary' : 'secondary')} aria-current={screen === 'mods' ? 'page' : undefined} type="button" onClick={() => onNav('mods')}>Mods</button>
-                <button className={'btn sm ' + (screen === 'skins' ? 'primary' : 'secondary')} aria-current={screen === 'skins' ? 'page' : undefined} type="button" onClick={() => onNav('skins')}>Cosmetics</button>
-                <button className={'btn sm ' + (screen === 'myservers' ? 'primary' : 'secondary')} aria-current={screen === 'myservers' ? 'page' : undefined} type="button" onClick={() => onNav('myservers')}>Servers</button>
-                <button className={'btn sm ' + (screen === 'friends' ? 'primary' : 'secondary')} aria-current={screen === 'friends' ? 'page' : undefined} type="button" onClick={() => onNav('friends')}>Friends</button>
-                <span style={{ flex: 1 }} />
-                <PurrlixHeaderAccount openSettings={() => onNav('settings')} settingsOpen={screen === 'settings'} />
-              </header>
-            )
+            if (!CLOUD_SERVICES) return null
             return classic ? (
               <Suspense fallback={null}>
                 <ClassicSidebar onNav={onNav} />

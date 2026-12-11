@@ -2,17 +2,19 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { tauri } from '../ipc/tauri'
 
 type Thread = { friend_id: string; handle: string; display_name: string | null; default_skin?: string | null }
+type Pane = 'chats' | 'friends' | 'groups'
 type Message = { id: number; text: string; sent_at: number; mine: boolean }
 
 const title = (t: Thread) => t.display_name || t.handle
 const headClass = (t: Thread) => 'zf-head ' + (t.default_skin === 'alex' ? 'alex' : 'steve')
 
-export function PurrlixFriendChat({ handle, onManage }: { handle: string; onManage: () => void }) {
+export function PurrlixFriendChat({ handle, onManage, compact = false, onGroups }: { handle: string; onManage: () => void; compact?: boolean; onGroups?: () => void }) {
   const desktop = tauri()
   const [threads, setThreads] = useState<Thread[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [query, setQuery] = useState('')
+  const [pane, setPane] = useState<Pane>('chats')
   const [listError, setListError] = useState('')
   const [text, setText] = useState('')
   const [error, setError] = useState('')
@@ -58,7 +60,7 @@ export function PurrlixFriendChat({ handle, onManage }: { handle: string; onMana
   }, [desktop])
 
   useEffect(() => {
-    if (!desktop || !selected) return
+    if (!desktop || !selected || (compact && pane !== 'chats')) return
     let active = true
     let busy = false
     let queued = false
@@ -87,7 +89,7 @@ export function PurrlixFriendChat({ handle, onManage }: { handle: string; onMana
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [desktop, selected])
+  }, [desktop, selected, compact, pane])
 
   async function send(event: FormEvent) {
     event.preventDefault()
@@ -115,6 +117,66 @@ export function PurrlixFriendChat({ handle, onManage }: { handle: string; onMana
 
   const shown = threads.filter((f) => (title(f) + ' @' + f.handle).toLowerCase().includes(query.trim().toLowerCase()))
   const activeFriend = threads.find((f) => f.friend_id === selected)
+
+  if (compact) {
+    return (
+      <section className="zero-inbox" aria-label="Social views">
+        <div className="zero-social-tabs" role="group" aria-label="Social tabs">
+          {(['chats', 'friends', 'groups'] as const).map((tab) =>
+            <button key={tab} type="button" aria-pressed={pane === tab} disabled={sending} onClick={() => setPane(tab)}>
+              {tab === 'chats' ? 'Chats' : tab === 'friends' ? 'Friends' : 'Groups'}
+              {tab === 'friends' && threads.length > 0 && <small>{threads.length}</small>}
+            </button>,
+          )}
+        </div>
+        {pane === 'groups' ? (
+          <div className="zero-social-note">
+            <strong>Private groups</strong>
+            <p>Group chats and invites open on the Zero website.</p>
+            <button type="button" className="zero-social-link" onClick={onGroups}>Open Groups on the web</button>
+          </div>
+        ) : pane === 'chats' && activeFriend ? (
+          <div className="purrlix-chat-conversation zero-social-thread">
+            <header className="zf-thread-title">
+              <button type="button" className="zero-social-link" disabled={sending} onClick={() => { setSelected(null); setText(''); setError('') }}>Back to chats</button>
+              <span className={headClass(activeFriend)} aria-hidden="true" />
+              <div><strong>{title(activeFriend)}</strong><small>@{activeFriend.handle}</small></div>
+            </header>
+            <div className="purrlix-chat-log" aria-label="Messages">
+              {messages.length ? messages.map((message) => (
+                <div key={message.id} className={message.mine ? 'mine' : ''}>
+                  <p>{message.text}</p><small>{new Date(message.sent_at * 1000).toLocaleString()}</small>
+                </div>
+              )) : <p>No recent messages.</p>}
+            </div>
+            <form onSubmit={(event) => void send(event)}>
+              <input aria-label="Message" value={text} onChange={(event) => setText(event.target.value)}
+                maxLength={500} placeholder="Write a message…" disabled={sending} />
+              <button type="submit" className="zero-social-link" disabled={sending || !text.trim()}>Send</button>
+            </form>
+          </div>
+        ) : (
+          <>
+            <div className="zero-social-search">
+              <input type="search" aria-label="Search friends and chats" placeholder="Search friends and chats" value={query} onChange={(event) => setQuery(event.target.value)} />
+              <button type="button" className="zero-social-link" disabled={loading} onClick={() => reloadList.current()}>Refresh</button>
+            </div>
+            {listError && <p className="zf-error" role="alert">{listError}</p>}
+            <div className="zero-social-list" aria-label={pane === 'friends' ? 'Accepted friends' : 'Available direct chats'}>
+              {loading ? <p role="status">Loading friends…</p> : shown.length ? shown.map((thread) => (
+                <button type="button" className="zf-friend" key={thread.friend_id} onClick={() => { choose(thread.friend_id); setPane('chats') }}>
+                  <span className={headClass(thread)} aria-hidden="true" />
+                  <span><strong>{title(thread)}</strong><small>@{thread.handle}</small></span>
+                </button>
+              )) : <p>{query.trim() ? 'No matching friends.' : listError ? 'Friends list unavailable.' : 'No accepted friends yet.'}</p>}
+            </div>
+            {pane === 'friends' && <button type="button" className="zero-social-link" onClick={onManage}>Find friends and requests</button>}
+          </>
+        )}
+        {error && <p className="zf-error" role="alert">{error}</p>}
+      </section>
+    )
+  }
 
   return (
     <section className="purrlix-friend-chat" aria-labelledby="purrlix-chat-title">
