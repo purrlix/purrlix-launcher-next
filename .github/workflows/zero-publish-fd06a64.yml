@@ -1,0 +1,80 @@
+name: Publish Zero Client seasonal developer release
+on:
+  push:
+    branches: [release/zero-seasonal-fd06a64]
+    paths: ['.github/workflows/zero-publish-fd06a64.yml']
+concurrency: zero-public-release-fd06a64
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'purrlix/purrlix-launcher-next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: purrlix/purrlix-launcher-next
+    steps:
+      - name: Stage and verify the exact completed build artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in '48841804338 fd06a6463e2da2db84b9149e165d1dcb004f0520' '48843335628 60ab31040db4750452c75ec496b11a5bcbab7dea'; do
+            read -r run commit <<<"$pair"
+            test "$(gh run view "$run" --json conclusion,headSha --jq '.conclusion+" "+.headSha')" = "success $commit"
+          done
+          gh run download 48841804338 -n Zero-Client-Windows-x64 -D windows
+          gh run download 48841804338 -n Zero-Client-Corresponding-Source -D windows-source
+          gh run download 48843335628 -n Zero-Client-Linux-x64 -D linux
+          gh run download 48843335628 -n Zero-Client-macOS-ARM64 -D mac-arm
+          gh run download 48843335628 -n Zero-Client-macOS-x64 -D mac-intel
+          gh run download 48843335628 -n Zero-Client-Corresponding-Source -D unix-source
+          mkdir assets notices
+          cp 'windows/Zero Client_1.0.0_x64-setup.exe' assets/Zero-Client-Windows-x64-setup.exe
+          cp 'linux/Zero Client_1.0.0_amd64.deb' assets/Zero-Client-Linux-amd64.deb
+          cp 'mac-arm/Zero Client_1.0.0_aarch64.dmg' assets/Zero-Client-macOS-arm64.dmg
+          cp 'mac-intel/Zero Client_1.0.0_x64.dmg' assets/Zero-Client-macOS-x64.dmg
+          cp windows-source/Zero-Client-Corresponding-Source.zip assets/Zero-Client-Windows-Corresponding-Source.zip
+          cp unix-source/Zero-Client-Corresponding-Source.zip assets/Zero-Client-Linux-macOS-Corresponding-Source.zip
+          (
+            cd assets
+            cat > SHA256SUMS.txt <<'EOF'
+          ab1f6f38b1f9626601e7553a7c6b9d14a3c151834b644a2a0b63cf929360d293  Zero-Client-Windows-x64-setup.exe
+          f829fd9316993ca69ce04fd762fcb8ff1b53bf9278f6c9ddad1baf69cc13ad60  Zero-Client-Linux-amd64.deb
+          2b76dfe75d834b484cc54103d2bb15fbbe2cab2fa3d774dc76b430c39ead1b0b  Zero-Client-macOS-arm64.dmg
+          e1001ab55b6f4f529c6eb425a5deca995b0515c811dd9b568a05bc9bf568c1b1  Zero-Client-macOS-x64.dmg
+          b07ef727e80e7b7475602e2578322c5418e427f92d742c06081f2c4cb1ea41de  Zero-Client-Windows-Corresponding-Source.zip
+          8bb99ef4b483b7a62b169b7b02d932077e808c56f0228255f4515c670f9eced6  Zero-Client-Linux-macOS-Corresponding-Source.zip
+          EOF
+            sha256sum -c SHA256SUMS.txt
+          )
+          for platform in windows linux mac-arm mac-intel; do
+            mkdir "notices/$platform"
+            cp "$platform"/{LICENSE,NOTICE,THIRD-PARTY.md,TRADEMARK.md,BUILD-INFO.txt} "notices/$platform/"
+          done
+          (cd notices && zip -qr ../assets/Zero-Client-Licenses-and-Build-Info.zip .)
+      - name: Publish the verified prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v1.0.0-dev.fd06a64
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; leaving it untouched." >&2
+            exit 1
+          fi
+          cat > notes.md <<'EOF'
+          Development preview of the Zero Client launcher: seasonal Home, a Zero Client boot screen, Social emoji picker, and optional R2 3D lobby on fresh Fabric 1.21.11 profiles. Existing profiles are not migrated.
+          
+          - Windows x64: unsigned setup executable.
+          - Ubuntu/Debian x64: amd64 DEB.
+          - macOS: separate Apple Silicon (arm64) and Intel (x64) DMGs, ad-hoc signed and not notarized.
+          
+          CI verified packages and architectures. Installing and playing on physical devices is not verified. Minecraft Java and a game account are not included. The 3D lobby depends on separate official downloads (~127 MiB) and can be disabled at initial setup.
+          
+          SHA-256 checksums, license notices and both corresponding source archives are attached.
+          EOF
+          gh release create "$tag" --target fd06a6463e2da2db84b9149e165d1dcb004f0520 --draft --prerelease --title 'Zero Client Seasonal Preview' --notes-file notes.md
+          gh release upload "$tag" assets/*
+          test "$(gh release view "$tag" --json assets --jq '.assets | length')" = "$(find assets -maxdepth 1 -type f | wc -l | tr -d ' ')"
+          gh release edit "$tag" --draft=false --prerelease
