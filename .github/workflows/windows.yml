@@ -92,6 +92,23 @@ jobs:
         run: |
           bun run tauri build --ci --target "$TARGET" --bundles "$BUNDLE" -- --locked
 
+      - name: Verify Zero Client installer title and publisher metadata
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $root = Join-Path 'src-tauri/target' "$env:TARGET/release"
+          $installer = @(Get-ChildItem (Join-Path $root 'bundle/nsis') -Filter '*.exe' -File)
+          if ($installer.Count -ne 1) { throw "Expected exactly one Windows setup executable." }
+          $launcher = Get-Item (Join-Path $root 'purrlix-launcher.exe')
+          foreach ($file in @($installer[0], $launcher)) {
+            $version = $file.VersionInfo
+            Write-Host "$($file.Name): Product=$($version.ProductName); Publisher=$($version.CompanyName); Description=$($version.FileDescription)"
+            if ($version.ProductName -ne 'Zero Client') { throw "Wrong product name on $($file.Name)" }
+            if ("$($version.CompanyName) $($version.FileDescription)" -match 'Purrlix Launcher') {
+              throw "Old visible brand on $($file.Name)"
+            }
+          }
+
       - name: Test Fabric Auto Mods and exact private JAR on Windows
         shell: bash
         working-directory: src-tauri
